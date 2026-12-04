@@ -524,9 +524,36 @@ await step(
     assert(asViewer[0] === 200 && asViewer[1] === 403, `viewer access: ${asViewer}`);
     await page.getByRole("button", { name: "Remove e2e-viewer" }).click();
     await members.getByText("e2e-viewer").waitFor({ state: "detached", timeout: 8000 });
-    await page.getByLabel("Name", { exact: true }).fill("E2E Test Press");
-    await page.getByRole("button", { name: "Add entity" }).click();
-    await page.getByText("Added. The explorer shows it immediately.").waitFor({ timeout: 8000 });
+    // Add an entity from the Entities section; it is stored by the API and listed right away.
+    const entitiesPanel = page.getByTestId("entities");
+    const before = await entitiesPanel.locator("tbody tr").count();
+    await entitiesPanel.getByRole("button", { name: "Add entity" }).click();
+    const form = page.getByTestId("add-entity");
+    await form.getByLabel("Entity name").fill("E2E Test Press");
+    await form.getByLabel("Entity type").fill("machine");
+    await form.getByLabel("Position X").fill("10");
+    await form.getByLabel("Position Y").fill("1");
+    await form.getByLabel("Position Z").fill("10");
+    await form.getByLabel("Size X").fill("2");
+    await form.getByLabel("Size Y").fill("2");
+    await form.getByLabel("Size Z").fill("2");
+    await form.getByRole("button", { name: "Create entity" }).click();
+    await page.getByTestId("entity-added").getByText("Added E2E Test Press").waitFor({
+      timeout: 8000,
+    });
+    await entitiesPanel.locator("tbody tr", { hasText: "E2E Test Press" }).waitFor({
+      timeout: 8000,
+    });
+    assert(
+      (await entitiesPanel.locator("tbody tr").count()) === before + 1,
+      "entity list did not grow by one",
+    );
+    const stored = await page.evaluate(async () => {
+      const id = location.pathname.split("/")[2];
+      const items = (await (await fetch(`/api/v1/worlds/${id}/entities?limit=200`)).json()).items;
+      return items.filter((e) => e.name === "E2E Test Press").map((e) => e.source);
+    });
+    assert(stored.length === 1 && stored[0] === "user", `entity not stored: ${stored}`);
     // Zone creation: invalid corners are refused in the form, valid ones are stored by the API.
     const zones = page.getByTestId("add-zone");
     await page.getByLabel("Zone name").fill("E2E Loading Bay");
@@ -541,7 +568,7 @@ await step(
       return (await (await fetch(`/api/v1/worlds/${id}/zones`)).json()).items.map((z) => z.name);
     });
     assert(zoneNames.includes("E2E Loading Bay"), `zone not stored: ${zoneNames}`);
-    await page.getByTestId("contents").getByText("E2E Loading Bay").waitFor({ timeout: 8000 });
+    await page.getByTestId("zones").getByText("E2E Loading Bay").waitFor({ timeout: 8000 });
     await shot("09-manage");
     await page.getByRole("link", { name: "Explorer" }).click();
     await page
@@ -613,26 +640,99 @@ await step(
 ); // the 404 check on the deleted world is logged by the browser
 
 await step(
-  "validation errors from the API are shown with field details",
+  "invalid entity input is refused in the form and never sent",
   async () => {
+    // The form now checks the EntityCreate rules (type pattern, finite numbers, positive size)
+    // before sending, so the old "API 422 shown in the form" path cannot be reached from the UI.
+    // The API's 422 for the same inputs stays covered by apps/api/tests/test_worlds_and_entities.py
+    // (test_create_entity_validation), and API errors in this form by the 403 step below.
     await page.getByRole("link", { name: "Manage" }).click();
-    await page.getByRole("heading", { name: "Add an entity" }).waitFor();
-    await page.getByLabel("Center X").fill("999");
-    await page.getByLabel("Size X").fill("abc");
-    await page.getByLabel("Name", { exact: true }).fill("Bad");
-    await page.getByRole("button", { name: "Add entity" }).click();
-    await page.getByText("Position needs three numbers").waitFor();
-    await page.getByLabel("Size X").fill("2");
-    await page.getByLabel("Center X").fill("5");
-    await page
-      .getByRole("textbox", { name: "Type (lowercase, e.g. machine, exit, shelf)" })
-      .fill("Not Valid!");
-    await page.getByRole("button", { name: "Add entity" }).click();
-    await page.getByRole("alert").getByText("Could not add the entity").waitFor({ timeout: 8000 });
-    await page.getByRole("alert").getByText("validation_failed").waitFor();
+    const panel = page.getByTestId("entities");
+    await panel.getByRole("button", { name: "Add entity" }).click();
+    const form = page.getByTestId("add-entity");
+    const posts = [];
+    const onRequest = (r) => {
+      if (r.method() === "POST" && /\/entities$/.test(new URL(r.url()).pathname)) posts.push(r);
+    };
+    page.on("request", onRequest);
+    await form.getByLabel("Entity type").fill("Not Valid!");
+    await form.getByLabel("Position X").fill("");
+    await form.getByLabel("Position Y").fill("abc");
+    await form.getByLabel("Size X").fill("0");
+    await form.getByRole("button", { name: "Create entity" }).click();
+    await form.getByText("Enter a name.").waitFor();
+    await form.getByText("Use 2 to 40 lowercase letters").waitFor();
+    await form.getByText("Enter a number for X, Y and Z").waitFor();
+    await form.getByText("Each size must be a number greater than 0").waitFor();
+    assert(
+      (await form.getByLabel("Entity name").getAttribute("aria-invalid")) === "true",
+      "invalid name is not marked aria-invalid",
+    );
+    await page.waitForTimeout(300);
+    page.off("request", onRequest);
+    assert(posts.length === 0, `invalid form sent ${posts.length} request(s)`);
+    await panel.getByRole("button", { name: "Cancel" }).click();
+    await form.waitFor({ state: "detached" });
+  },
+);
+
+await step(
+  "a viewer sees the API's 403 when adding an entity, and nothing is stored",
+  async () => {
+    // Another user owns a world and shares it with this browser's dev user as a viewer.
+    const owner = { "X-Dev-User": "e2e-owner", "Content-Type": "application/json" };
+    const wid = await page.evaluate(async (h) => {
+      const w = await (
+        await fetch("/api/v1/worlds", {
+          method: "POST",
+          headers: h,
+          body: JSON.stringify({ name: "E2E shared read-only" }),
+        })
+      ).json();
+      await fetch(`/api/v1/worlds/${w.id}/members/dev-user`, {
+        method: "PUT",
+        headers: h,
+        body: JSON.stringify({ role: "viewer" }),
+      });
+      return w.id;
+    }, owner);
+    try {
+      await page.goto(`${BASE}/worlds/${wid}/manage`, { waitUntil: "networkidle" });
+      const panel = page.getByTestId("entities");
+      await panel.getByRole("button", { name: "Add entity" }).click();
+      const form = page.getByTestId("add-entity");
+      await form.getByLabel("Entity name").fill("Should not exist");
+      await form.getByLabel("Position X").fill("1");
+      await form.getByLabel("Position Y").fill("0");
+      await form.getByLabel("Position Z").fill("1");
+      await form.getByRole("button", { name: "Create entity" }).click();
+      const alert = form.getByRole("alert");
+      await alert.getByText("You are not allowed to add entities to this world").waitFor({
+        timeout: 8000,
+      });
+      await alert.getByText("403 forbidden").waitFor();
+      await alert.getByText("this needs the editor role; you are viewer").waitFor();
+      const count = await page.evaluate(
+        async ([id, h]) =>
+          (await (await fetch(`/api/v1/worlds/${id}/entities`, { headers: h })).json()).items
+            .length,
+        [wid, owner],
+      );
+      assert(count === 0, `viewer request stored ${count} entities`);
+    } finally {
+      await page.evaluate(
+        async ([id, h]) => fetch(`/api/v1/worlds/${id}`, { method: "DELETE", headers: h }),
+        [wid, owner],
+      );
+    }
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await page.locator(".world-row", { hasText: "Renamed by e2e" }).first().click();
+    await page.waitForFunction(() => window.__worldos?.stats().entities >= 11, null, {
+      timeout: 15_000,
+    });
   },
   { allowConsoleErrors: true },
-);
+); // the refused POST is logged by the browser as a failed request
 
 await step("switching worlds repeatedly frees every WebGL context", async () => {
   await page.getByRole("link", { name: "WORLDOS home" }).click();

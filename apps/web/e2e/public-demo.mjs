@@ -175,10 +175,16 @@ await check("simulate stays usable on a small screen", async () => {
 await check("manage is a working read-only details screen", async () => {
   await page.getByRole("link", { name: "Manage" }).click();
   await page.getByText("Read-only public demo").first().waitFor();
-  const contents = page.getByTestId("contents");
-  await contents.getByText("Machine A").waitFor();
-  const rows = await contents.locator("tbody tr").count();
-  assert(rows === 14, `contents lists ${rows} rows, expected 11 entities + 3 zones`);
+  const entities = page.getByTestId("entities");
+  await entities.getByText("Machine A").waitFor();
+  const rows = await entities.locator("tbody tr").count();
+  assert(rows === 11, `entities lists ${rows} rows, expected 11`);
+  const zoneRows = await page.getByTestId("zones").locator("tbody tr").count();
+  assert(zoneRows === 3, `zones lists ${zoneRows} rows, expected 3`);
+  assert((await page.getByTestId("add-entity").count()) === 0, "entity form rendered");
+  for (const name of ["Create entity", "Cancel"]) {
+    assert((await page.getByRole("button", { name }).count()) === 0, `${name} shown`);
+  }
   await page
     .getByTestId("demo-add-disabled")
     .getByText("Creation is off in the public demo")

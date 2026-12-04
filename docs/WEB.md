@@ -21,7 +21,7 @@ Contrast was checked by calculation against WCAG AA (4.5:1) for the main text pa
 | `/` | Home: world library, recent environments (local), recent simulations, system activity, import and new-workspace dialogs | `GET /health`, `GET /openapi.json`, `GET /worlds` |
 | `/worlds/:id` | Explorer: hierarchy, 3D viewport, inspector / queries / layers tabs, activity timeline, command bar | `GET /worlds/{id}`, `/entities`, `/zones`, `POST /queries` |
 | `/worlds/:id/simulate` | Simulation workspace: suggested scenarios built from the world's walkways and exits, scenario builder (walkway zones listed first), before/after preview, run (with the reason shown whenever it is disabled), metrics table, route comparison drawn in 3D (grey = before, pink = selected state), findings and assumptions, history that reopens stored results without re-running (signed-in only; public-demo results are not saved) | `POST /simulations`, `GET /simulations` |
-| `/worlds/:id/manage` | World details, capabilities, contents table (every entity and zone), rename, delete, history, sharing, import, add entity, add zone; in the public demo a read-only version with creation explained as off | `GET /worlds/{id}`, `/entities`, `/zones`, `/versions`, `PATCH`, `DELETE`, `POST /entities`, `POST /zones` |
+| `/worlds/:id/manage` | World details, capabilities, rename, delete, history, sharing, import; an Entities section (table of every entity, plus an Add entity form: name, type, position, optional size, obstacle flag, checked against the `EntityCreate` rules before sending; the API's 403 or 422 is shown as returned); a Zones table and Add zone form. Entities cannot be edited or deleted because the API has no endpoint for it. In the public demo a read-only version with creation explained as off | `GET /worlds/{id}`, `/entities`, `/zones`, `/versions`, `PATCH`, `DELETE`, `POST /entities`, `POST /zones` |
 
 ## Rules the code follows
 - **No fabricated data.** Every entity, distance, match and exclusion shown comes from an API response. The browser never computes a spatial answer. It only draws, picks and frames the camera.
@@ -53,7 +53,7 @@ For worlds with machines, conveyors or racks, the viewport adds decoration built
 `apps/web/.env.example`: `VITE_API_BASE_URL` (default `/api/v1`), `VITE_API_PROXY_TARGET` (dev/preview proxy, default `http://127.0.0.1:8000`), `VITE_DEV_USER` (dev-auth backends only). `VITE_EXPOSE_TEST_HOOKS=true` exposes the engine on `window` for the e2e suite. Use it for test builds only.
 
 ## Tests
-- `npm test`: 52 vitest unit tests covering the API client (errors, network failure, pagination, missing-endpoint detection), query builders and suggestions, formatting, simulation preview and metric comparison, feature detection, the store, the AI response mapping (`lib/ai.ts`: not-configured, clarify, unsupported, Retry-After, no raw server text) and the procedural factory parts (`scene/factory.ts`).
+- `npm test`: 73 vitest unit tests covering the Add entity form checks (`lib/entityForm.ts`), the API client (errors, network failure, pagination, missing-endpoint detection), query builders and suggestions, formatting, simulation preview and metric comparison, feature detection, the store, the AI response mapping (`lib/ai.ts`: not-configured, clarify, unsupported, Retry-After, no raw server text) and the procedural factory parts (`scene/factory.ts`).
 - `npm run scan:bundle`: fails if `dist/` contains key-like strings or the test hooks.
 - `node e2e/shots.mjs`: captures the main screens to `e2e/out/shot-*.png` with no assertions, for visual review. It has the same prerequisites as the browser suite.
 - `npm run test:e2e`: 29 browser checks against a real backend (setup in `DEVELOPMENT.md`). Last run: 29 of 29 with a real local model (`qwen3.5:4b`), no console errors:
@@ -61,7 +61,7 @@ For worlds with machines, conveyors or racks, the viewport adds decoration built
   - Structured queries with checked distances, uncertainty reporting and the route; a real natural-language question answered (Machine A, 2.6 m, engine evidence, highlighted in 3D) and an off-topic question refused. With no model configured the same step checks the "not configured" message and that nothing was sent.
   - Reopening results from the timeline; GLB load and remove, local and broken file.
   - Simulation: build a scenario, run it on the backend, metrics table, before/after routes drawn in 3D, history reopens a stored result without a new run.
-  - Manage: add an entity, rename, import a GLB through the worker, delete a world, API validation errors.
+  - Manage: add an entity (it appears in the Entities table and is stored with `source=user`), add a zone, rename, import a GLB through the worker, delete a world, invalid entity input refused in the form with no request sent, and a viewer's attempt shown with the API's 403 and nothing stored.
   - WebGL cleanup across world switches, recents, resize at 1920, 1280 and 1000 px, not-found, and backend outage with retry.
   - It fails on any unexpected console error or warning.
 

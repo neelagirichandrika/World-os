@@ -201,6 +201,14 @@ a {
   padding: 0 10px;
   width: 100%;
 }
+.input[aria-invalid="true"] {
+  border-color: var(--err);
+  background: #fbe3e8;
+}
+.field-error {
+  color: var(--err);
+  font-size: 11px;
+}
 .input:focus,
 .select:focus {
   border-color: var(--ink-line);

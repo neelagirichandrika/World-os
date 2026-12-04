@@ -3,8 +3,8 @@ import { Database, History, Pencil, Plus, Share2, Trash2, Upload } from "lucide-
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
-import { useAccess, useCreateEntity, useCreateZone, useFeatures } from "../../api/hooks";
-import type { EntityCreate, SpatialEntity, Zone, ZoneCreate } from "../../api/types";
+import { useAccess, useCreateZone, useFeatures } from "../../api/hooks";
+import type { Zone, ZoneCreate } from "../../api/types";
 import { fmtDate } from "../../lib/format";
 import { useUi } from "../../state/store";
 import {
@@ -18,6 +18,7 @@ import {
 } from "../../ui/primitives";
 import { useWorldData } from "../explorer/useWorldData";
 import { ImportDialog } from "../ImportDialogs";
+import { EntitiesPanel } from "./EntitiesPanel";
 
 const CHANGE_LABEL: Record<string, string> = {
   created: "created",
@@ -242,7 +243,7 @@ function RenameDelete({ worldId, name }: { worldId: string; name: string }) {
 
 export function ManageScreen() {
   const { worldId } = useParams();
-  const { world, entityList, zoneList } = useWorldData(worldId);
+  const { world, entities, entityList, zoneList } = useWorldData(worldId);
   const { features } = useFeatures();
   const readOnly = useAccess().publicDemo;
   const [importOpen, setImportOpen] = useState(false);
@@ -405,9 +406,7 @@ export function ManageScreen() {
           </section>
         </div>
 
-        <Contents entities={entityList} zones={zoneList} />
-
-        {readOnly ? (
+        {readOnly && (
           <section className="panel" data-testid="demo-add-disabled">
             <div className="panel-head">
               <Plus size={15} className="dim" />
@@ -421,12 +420,20 @@ export function ManageScreen() {
               </InfoNotice>
             </div>
           </section>
-        ) : (
-          <div className="grid-2" style={{ alignItems: "start" }}>
-            <AddEntity worldId={w.id} />
-            <AddZone worldId={w.id} />
-          </div>
         )}
+
+        <EntitiesPanel
+          worldId={w.id}
+          entities={entityList}
+          loading={entities.isPending}
+          loadError={entities.error}
+          readOnly={readOnly}
+        />
+
+        <div className={readOnly ? undefined : "grid-2"} style={{ alignItems: "start" }}>
+          <ZonesTable zones={zoneList} />
+          {!readOnly && <AddZone worldId={w.id} />}
+        </div>
       </div>
       {importOpen && !readOnly && <ImportDialog onClose={() => setImportOpen(false)} />}
     </div>
@@ -435,57 +442,37 @@ export function ManageScreen() {
 
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
 
-/** Read-only list of what the world contains, straight from the API. */
-function Contents({ entities, zones }: { entities: SpatialEntity[]; zones: Zone[] }) {
-  const sorted = [...entities].sort(
-    (a, b) =>
-      (a.entity_type ?? "").localeCompare(b.entity_type ?? "") || a.name.localeCompare(b.name),
-  );
-  const fmtBox = (e: SpatialEntity) => {
-    const b = e.bounding_box;
-    if (!b) return "no geometry";
-    const size = [0, 1, 2].map((i) => (b.max[i] ?? 0) - (b.min[i] ?? 0));
-    return size.map((v) => v.toFixed(2)).join(" × ") + " m";
-  };
+/** Read-only list of the world's zones, straight from the API. */
+function ZonesTable({ zones }: { zones: Zone[] }) {
   return (
-    <section className="panel" data-testid="contents">
+    <section className="panel" data-testid="zones">
       <div className="panel-head">
         <Database size={15} className="dim" />
-        <h2 style={{ flex: 1 }}>Contents</h2>
-        <Badge>{entities.length} entities</Badge>
-        <Badge>{zones.length} zones</Badge>
+        <h2 style={{ flex: 1 }}>Zones</h2>
+        <Badge>{zones.length}</Badge>
       </div>
       <div className="section" style={{ maxHeight: 320, overflow: "auto" }}>
-        {entities.length === 0 && zones.length === 0 ? (
-          <span className="dim">This world has no entities or zones yet.</span>
+        {zones.length === 0 ? (
+          <span className="dim">This world has no zones yet.</span>
         ) : (
           <table className="table">
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Type</th>
-                <th>Position (m)</th>
-                <th>Size</th>
+                <th>Kind</th>
+                <th>Outline</th>
+                <th>Height</th>
                 <th>Source</th>
               </tr>
             </thead>
             <tbody>
-              {sorted.map((e) => (
-                <tr key={e.id}>
-                  <td>{e.name}</td>
-                  <td>{e.entity_type ?? "unknown"}</td>
-                  <td className="mono">{e.position.map((v) => v.toFixed(2)).join(", ")}</td>
-                  <td className="mono">{fmtBox(e)}</td>
-                  <td className="faint">{e.source ?? "—"}</td>
-                </tr>
-              ))}
               {zones.map((z) => (
                 <tr key={z.id}>
                   <td>{z.name}</td>
-                  <td>zone · {z.kind ?? "custom"}</td>
-                  <td className="mono">{z.footprint.length} corners</td>
+                  <td>{(z.kind ?? "custom").replace("_", " ")}</td>
+                  <td className="mono">{z.footprint.length} pts</td>
                   <td className="mono">
-                    height {(z.y_min ?? 0).toFixed(1)} to {(z.y_max ?? 3).toFixed(1)} m
+                    {(z.y_min ?? 0).toFixed(1)}–{(z.y_max ?? 3).toFixed(1)} m
                   </td>
                   <td className="faint">{z.source ?? "—"}</td>
                 </tr>
@@ -614,118 +601,6 @@ function AddZone({ worldId }: { worldId: string }) {
             onClick={submit}
           >
             {create.isPending ? "Adding…" : "Add zone"}
-          </Button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AddEntity({ worldId }: { worldId: string }) {
-  const create = useCreateEntity(worldId);
-  const log = useUi((s) => s.log);
-  const [name, setName] = useState("");
-  const [type, setType] = useState("machine");
-  const [pos, setPos] = useState(["10", "1", "10"]);
-  const [size, setSize] = useState(["2", "2", "2"]);
-  const [local, setLocal] = useState<string | null>(null);
-
-  function submit() {
-    const p = pos.map(num);
-    const s = size.map(num);
-    if (p.some(Number.isNaN) || s.some((v) => Number.isNaN(v) || v <= 0)) {
-      setLocal("Position needs three numbers and size three positive numbers.");
-      return;
-    }
-    setLocal(null);
-    const [px = 0, py = 0, pz = 0] = p;
-    const [sx = 1, sy = 1, sz = 1] = s;
-    const body: EntityCreate = {
-      name,
-      entity_type: type,
-      position: [px, py, pz],
-      bounding_box: {
-        min: [px - sx / 2, py - sy / 2, pz - sz / 2],
-        max: [px + sx / 2, py + sy / 2, pz + sz / 2],
-      },
-    };
-    create.mutate(body, {
-      onSuccess: (e) => {
-        log({ kind: "world", status: "ok", title: `Added entity ${e.name}` });
-        setName("");
-      },
-    });
-  }
-
-  return (
-    <section className="panel">
-      <div className="panel-head">
-        <Plus size={15} className="dim" />
-        <h2>Add an entity</h2>
-      </div>
-      <div className="section stack">
-        <div className="grid-2">
-          <Field label="Name">
-            <input
-              className="input"
-              value={name}
-              maxLength={200}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </Field>
-          <Field label="Type (lowercase, e.g. machine, exit, shelf)">
-            <input
-              className="input"
-              value={type}
-              onChange={(e) => setType(e.target.value.toLowerCase())}
-            />
-          </Field>
-        </div>
-        <div className="grid-2">
-          <Field label="Center X, Y, Z (m)">
-            <div className="grid-3">
-              {pos.map((v, i) => (
-                <input
-                  key={i}
-                  className="input mono"
-                  inputMode="decimal"
-                  aria-label={`Center ${"XYZ"[i]}`}
-                  value={v}
-                  onChange={(e) => setPos((p) => p.map((q, j) => (j === i ? e.target.value : q)))}
-                />
-              ))}
-            </div>
-          </Field>
-          <Field label="Size X, Y, Z (m)">
-            <div className="grid-3">
-              {size.map((v, i) => (
-                <input
-                  key={i}
-                  className="input mono"
-                  inputMode="decimal"
-                  aria-label={`Size ${"XYZ"[i]}`}
-                  value={v}
-                  onChange={(e) => setSize((p) => p.map((q, j) => (j === i ? e.target.value : q)))}
-                />
-              ))}
-            </div>
-          </Field>
-        </div>
-        {local && (
-          <div className="notice err" role="alert">
-            <div>{local}</div>
-          </div>
-        )}
-        {create.isError && <ErrorNotice error={create.error} title="Could not add the entity" />}
-        {create.isSuccess && <div className="dim">Added. The explorer shows it immediately.</div>}
-        <div>
-          <Button
-            variant="primary"
-            icon={Plus}
-            disabled={create.isPending || name.trim() === ""}
-            onClick={submit}
-          >
-            {create.isPending ? "Adding…" : "Add entity"}
           </Button>
         </div>
       </div>

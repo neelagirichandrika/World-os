@@ -84,7 +84,7 @@ npx -y pyright@1.1.408                   # 0 errors with the config in pyproject
 uv run python -m worldos_contracts.export_schema --check   # fails if packages/contracts/schema is stale
 npm --prefix apps/web run typecheck
 npm --prefix apps/web run format:check
-npm --prefix apps/web test               # 52 vitest unit tests
+npm --prefix apps/web test               # 73 vitest unit tests
 npm --prefix apps/web run build
 npm --prefix apps/web run scan:bundle    # no key patterns or test hooks in dist/
 npm --prefix apps/web run gen:types      # after any contract change

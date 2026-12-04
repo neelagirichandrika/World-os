@@ -50,8 +50,8 @@ the command bar says so and everything else works. Setup, tests and troubleshoot
 |---|---|
 | `uv run pytest` | 675 passed (contracts 17, spatial 138, AI 86, simulation 18, loader 36, API 375, cross-package 5) |
 | `ruff`, `mypy --strict`, pyright, schema check | clean |
-| `npm test` (vitest) | 52 passed |
-| `npm run test:e2e` (real backend, real local model) | 29 of 29 checks, no console errors |
+| `npm test` (vitest) | 73 passed |
+| `npm run test:e2e` (real backend, real local model) | 30 of 30 checks, no console errors |
 | `npm run build` + `npm run scan:bundle` | builds; no key patterns or test hooks in the bundle |
 
 ## Repository
