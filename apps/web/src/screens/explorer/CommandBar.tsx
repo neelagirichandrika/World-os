@@ -116,19 +116,12 @@ export function CommandBar({ world, entities, zones, runQuery }: Props) {
 function dependencyOf(run: QueryRun): { feature: string; endpoint: string; text: string } {
   if (run.source === "ai") {
     return {
-      feature: "AI queries",
-      endpoint: "POST /worlds/{id}/ai-query (backend task B7)",
-      text: "Your question was not sent anywhere. Use the quick queries above, which run structured spatial queries on the backend, until natural-language translation exists.",
+      feature: "AI questions",
+      endpoint: "POST /worlds/{id}/ai-query",
+      text: "Your question was not sent anywhere. Use the quick queries above; they run structured spatial queries on the backend engine.",
     };
   }
-  if (run.query?.query_type === "route" || run.query?.query_type === "obstacles_on_route") {
-    return {
-      feature: "Route finding",
-      endpoint: "route / obstacles_on_route query types (backend task B2, routing)",
-      text: "The spatial engine can measure distances and containment but cannot plan routes yet.",
-    };
-  }
-  return { feature: "This operation", endpoint: "backend", text: run.error?.message ?? "" };
+  return { feature: "This operation", endpoint: "the backend", text: run.error?.message ?? "" };
 }
 
 export function ResultsCard({ entities }: { entities: SpatialEntity[] }) {

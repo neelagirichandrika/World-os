@@ -48,7 +48,7 @@ no AWS credentials are needed. The web app has no login screen yet, so it can on
 
 ### Sharing a world
 `PUT /api/v1/worlds/{id}/members/{user_sub}` with `{"role": "viewer"}` or `"editor"` (owner only),
-or Manage â†’ Share in the web app. With dev auth the user id is the `X-Dev-User` name; with Cognito
+or Manage Ã¢â€ â€™ Share in the web app. With dev auth the user id is the `X-Dev-User` name; with Cognito
 it is the user's `sub`.
 
 ### Enable natural-language questions (optional)
@@ -84,7 +84,7 @@ npx -y pyright@1.1.408                   # 0 errors with the config in pyproject
 uv run python -m worldos_contracts.export_schema --check   # fails if packages/contracts/schema is stale
 npm --prefix apps/web run typecheck
 npm --prefix apps/web run format:check
-npm --prefix apps/web test               # 46 vitest unit tests
+npm --prefix apps/web test               # 52 vitest unit tests
 npm --prefix apps/web run build
 npm --prefix apps/web run scan:bundle    # no key patterns or test hooks in dist/
 npm --prefix apps/web run gen:types      # after any contract change
@@ -111,6 +111,10 @@ mostly the model's answers and the 12 world-switch round trips. Rebuild without 
 shipping: a test-hook build exposes the scene engine on `window` (`npm run scan:bundle` fails on it).
 The e2e run creates and deletes worlds, so use a scratch database (`WORLDOS_SQLITE_PATH`).
 
+`node e2e/inspect-live.mjs https://your-frontend.example` opens a deployed site anonymously, visits
+the main screens and deep links without writing anything, and saves screenshots to
+`apps/web/e2e/out/live/`.
+
 ## Public read-only demo deployment (for example Render + Vercel)
 API environment (never `WORLDOS_AUTH_MODE=dev` on a public server; startup refuses it with `WORLDOS_ENV=prod`):
 ```
@@ -121,6 +125,11 @@ WORLDOS_CORS_ORIGINS=["https://your-frontend.example"]
 # WORLDOS_STORAGE_BACKEND unset = memory: the demo world is re-created on every restart.
 ```
 Web build: `VITE_API_BASE_URL=https://your-api.example/api/v1`, and **no** `VITE_DEV_USER`.
+
+Vercel: `apps/web/vercel.json` rewrites every path that is not a static file to `index.html`, so
+deep links such as `/worlds/{id}/simulate` and page refreshes load the app instead of a 404.
+Vercel reads this file from the project's Root Directory, so the project's Root Directory must be
+`apps/web` (move the file if your project is configured differently).
 
 Check after deploying:
 ```

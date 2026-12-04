@@ -149,7 +149,9 @@ export function LayersPanel({ world, entities }: { world: World; entities: Spati
           )}
           {!synthetic && model.status === "idle" && (
             <InfoNotice title="Local preview only">
-              Models are not uploaded; upload needs the backend asset endpoints.
+              A model opened here is shown in this browser only; nothing is uploaded or saved. To
+              turn a model into queryable objects, signed-in users can import it from the home
+              screen.
             </InfoNotice>
           )}
         </div>

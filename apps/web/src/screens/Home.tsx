@@ -82,14 +82,24 @@ export function Home() {
     retry: false,
   });
 
-  const backend: [string, boolean][] = [
-    ["Spatial queries", true],
-    ["AI queries", features.aiQuery],
-    ["Simulations", features.simulations],
-    ["Asset import", features.assetUpload],
-    ["Rename / version history", features.worldRename && features.versionHistory],
-    ["Sharing", features.share],
-  ];
+  // What *this visitor* can use. In the public demo the server allows reading, queries and
+  // unsaved simulations only, so creation features are listed as signed-in features.
+  const backend: [string, boolean, string][] = access.publicDemo
+    ? [
+        ["Explore the 3D factory", true, "available"],
+        ["Spatial queries", true, "available"],
+        ["Simulations", features.simulations, "available, not saved"],
+        ["AI questions", false, "off in the public demo"],
+        ["Import, editing and sharing", false, "signed-in users only"],
+      ]
+    : [
+        ["Spatial queries", true, "available"],
+        ["AI questions", features.aiQuery, "available"],
+        ["Simulations", features.simulations, "available"],
+        ["Model import", features.assetUpload, "available"],
+        ["Rename and history", features.worldRename && features.versionHistory, "available"],
+        ["Sharing", features.share, "available"],
+      ];
 
   return (
     <div className="home">
@@ -149,7 +159,16 @@ export function Home() {
                   </div>
                 </div>
               )}
-              {worlds.isSuccess && worlds.data.length === 0 && (
+              {worlds.isSuccess && worlds.data.length === 0 && access.publicDemo && (
+                <Empty icon={Boxes} title="The demo world is not available">
+                  The server reports the public demo as enabled but returned no world. It may still
+                  be starting; try again in a moment.
+                  <div className="row" style={{ justifyContent: "center", marginTop: 10 }}>
+                    <Button onClick={() => void worlds.refetch()}>Retry</Button>
+                  </div>
+                </Empty>
+              )}
+              {worlds.isSuccess && worlds.data.length === 0 && !access.publicDemo && (
                 <Empty icon={Boxes} title="No worlds yet">
                   Create an empty workspace or import the synthetic demonstration factory to try the
                   explorer.
@@ -191,12 +210,19 @@ export function Home() {
                 <h2 id="sims">Recent simulations</h2>
               </div>
               <div style={{ padding: 14 }}>
-                {!features.simulationList ? (
+                {access.publicDemo ? (
+                  <span className="dim">
+                    Simulations in the public demo are computed on request and not saved, so none
+                    are listed here. Open the factory and choose Simulate to run one.
+                  </span>
+                ) : !loaded ? (
+                  <Loading label="Checking what this server supports…" />
+                ) : !features.simulationList ? (
                   <Unavailable feature="Simulation history" endpoint="GET /worlds/{id}/simulations">
-                    {loaded
-                      ? "The backend does not expose simulations yet. Runs will be listed here once it does."
-                      : "Checking backend capabilities…"}
+                    This server does not keep simulation history.
                   </Unavailable>
+                ) : !firstWorld ? (
+                  <span className="dim">Open or create a world to run simulations.</span>
                 ) : sims.isPending ? (
                   <Loading label="Loading simulations…" />
                 ) : sims.isError ? (
@@ -233,7 +259,7 @@ export function Home() {
                   </span>
                 </div>
                 <div className="stack" style={{ gap: 5 }}>
-                  {backend.map(([label, ok]) => (
+                  {backend.map(([label, ok, okText]) => (
                     <div key={label} className="row dim">
                       {ok ? (
                         <CheckCircle2 size={14} color="var(--ok)" />
@@ -242,7 +268,13 @@ export function Home() {
                       )}
                       <span style={{ flex: 1 }}>{label}</span>
                       <span className="faint">
-                        {loaded ? (ok ? "available" : "backend pending") : "…"}
+                        {access.publicDemo && !ok
+                          ? okText
+                          : loaded
+                            ? ok
+                              ? okText
+                              : "not on this server"
+                            : "checking…"}
                       </span>
                     </div>
                   ))}
@@ -275,8 +307,10 @@ export function Home() {
           </div>
         </div>
       </div>
-      {dialog === "new" && <NewWorldDialog onClose={() => setDialog(null)} />}
-      {dialog === "import" && <ImportDialog onClose={() => setDialog(null)} />}
+      {dialog === "new" && !access.publicDemo && <NewWorldDialog onClose={() => setDialog(null)} />}
+      {dialog === "import" && !access.publicDemo && (
+        <ImportDialog onClose={() => setDialog(null)} />
+      )}
     </div>
   );
 }

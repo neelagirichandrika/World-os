@@ -81,3 +81,61 @@ export function metricChange(before: number | null, after: number | null): Metri
   const delta = (after as number) - (before as number);
   return Math.abs(delta) < 1e-9 ? { kind: "unchanged" } : { kind: "changed", delta };
 }
+
+export interface SuggestedScenario {
+  id: string;
+  label: string;
+  hint: string;
+  modifications: Modification[];
+}
+
+/**
+ * Ready-made scenarios built from the world's own data: block each walkway zone, disable each
+ * exit. They only fill in the scenario; the result always comes from the backend engine.
+ * Ordered by kind, then name, so the list is stable.
+ */
+export function suggestScenarios(entities: SpatialEntity[], zones: Zone[]): SuggestedScenario[] {
+  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+  const walkways = zones.filter((z) => z.kind === "walkway").sort(byName);
+  const exits = entities.filter((e) => e.entity_type === "exit").sort(byName);
+  const out: SuggestedScenario[] = walkways.map((z) => ({
+    id: `block-${z.id}`,
+    label: `Block ${z.name}`,
+    hint: "How do routes to the exits change if this walkway is closed?",
+    modifications: [{ kind: "block_zone", zone: { kind: "zone_id", value: z.id } }],
+  }));
+  for (const e of exits) {
+    out.push({
+      id: `exit-${e.id}`,
+      label: `Disable ${e.name}`,
+      hint: "Which objects still reach an exit if this one is unusable?",
+      modifications: [{ kind: "disable_exit", entity: { kind: "entity_id", value: e.id } }],
+    });
+  }
+  return out;
+}
+
+/** Zones for the "Block a zone" picker: walkways first (the ones routes use), then by name. */
+export function orderZonesForBlocking(zones: Zone[]): Zone[] {
+  return [...zones].sort(
+    (a, b) =>
+      Number(b.kind === "walkway") - Number(a.kind === "walkway") || a.name.localeCompare(b.name),
+  );
+}
+
+/** Why "Run simulation" cannot be pressed right now, or null when it can. */
+export function runBlockedReason(state: {
+  checking: boolean;
+  available: boolean;
+  modifications: number;
+  running: boolean;
+  validNumbers: boolean;
+}): string | null {
+  if (state.running) return "Running…";
+  if (state.checking) return "Checking what this server supports…";
+  if (!state.available) return "This server does not offer simulations.";
+  if (state.modifications === 0)
+    return "Add at least one change above, or pick a suggested scenario.";
+  if (!state.validNumbers) return "Agent radius and grid cell must be positive numbers.";
+  return null;
+}

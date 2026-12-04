@@ -3,8 +3,8 @@ import { Database, History, Pencil, Plus, Share2, Trash2, Upload } from "lucide-
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
-import { useAccess, useCreateEntity, useFeatures } from "../../api/hooks";
-import type { EntityCreate } from "../../api/types";
+import { useAccess, useCreateEntity, useCreateZone, useFeatures } from "../../api/hooks";
+import type { EntityCreate, SpatialEntity, Zone, ZoneCreate } from "../../api/types";
 import { fmtDate } from "../../lib/format";
 import { useUi } from "../../state/store";
 import {
@@ -335,11 +335,13 @@ export function ManageScreen() {
                   Worlds cannot be renamed until the backend adds an update endpoint.
                 </Unavailable>
               )}
-              <div className="dim">
-                <b>Saving:</b> every change you make (entities, zones) is written to the backend
-                immediately. There is no separate save step. Whether data survives a backend restart
-                depends on the server's storage setting (WORLDOS_STORAGE_BACKEND).
-              </div>
+              {!readOnly && (
+                <div className="dim">
+                  <b>Saving:</b> entities and zones you add are written to the backend immediately;
+                  there is no separate save step. Whether they survive a backend restart depends on
+                  the server's storage setting.
+                </div>
+              )}
             </div>
           </section>
 
@@ -403,7 +405,28 @@ export function ManageScreen() {
           </section>
         </div>
 
-        {!readOnly && <AddEntity worldId={w.id} />}
+        <Contents entities={entityList} zones={zoneList} />
+
+        {readOnly ? (
+          <section className="panel" data-testid="demo-add-disabled">
+            <div className="panel-head">
+              <Plus size={15} className="dim" />
+              <h2>Add entities and zones</h2>
+            </div>
+            <div className="section">
+              <InfoNotice title="Creation is off in the public demo">
+                The public demo is read-only, so nothing can be added or saved here. You can still
+                explore the factory, run spatial queries and run simulations; simulation results are
+                computed for you and not stored.
+              </InfoNotice>
+            </div>
+          </section>
+        ) : (
+          <div className="grid-2" style={{ alignItems: "start" }}>
+            <AddEntity worldId={w.id} />
+            <AddZone worldId={w.id} />
+          </div>
+        )}
       </div>
       {importOpen && !readOnly && <ImportDialog onClose={() => setImportOpen(false)} />}
     </div>
@@ -411,6 +434,192 @@ export function ManageScreen() {
 }
 
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
+
+/** Read-only list of what the world contains, straight from the API. */
+function Contents({ entities, zones }: { entities: SpatialEntity[]; zones: Zone[] }) {
+  const sorted = [...entities].sort(
+    (a, b) =>
+      (a.entity_type ?? "").localeCompare(b.entity_type ?? "") || a.name.localeCompare(b.name),
+  );
+  const fmtBox = (e: SpatialEntity) => {
+    const b = e.bounding_box;
+    if (!b) return "no geometry";
+    const size = [0, 1, 2].map((i) => (b.max[i] ?? 0) - (b.min[i] ?? 0));
+    return size.map((v) => v.toFixed(2)).join(" × ") + " m";
+  };
+  return (
+    <section className="panel" data-testid="contents">
+      <div className="panel-head">
+        <Database size={15} className="dim" />
+        <h2 style={{ flex: 1 }}>Contents</h2>
+        <Badge>{entities.length} entities</Badge>
+        <Badge>{zones.length} zones</Badge>
+      </div>
+      <div className="section" style={{ maxHeight: 320, overflow: "auto" }}>
+        {entities.length === 0 && zones.length === 0 ? (
+          <span className="dim">This world has no entities or zones yet.</span>
+        ) : (
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Position (m)</th>
+                <th>Size</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((e) => (
+                <tr key={e.id}>
+                  <td>{e.name}</td>
+                  <td>{e.entity_type ?? "unknown"}</td>
+                  <td className="mono">{e.position.map((v) => v.toFixed(2)).join(", ")}</td>
+                  <td className="mono">{fmtBox(e)}</td>
+                  <td className="faint">{e.source ?? "—"}</td>
+                </tr>
+              ))}
+              {zones.map((z) => (
+                <tr key={z.id}>
+                  <td>{z.name}</td>
+                  <td>zone · {z.kind ?? "custom"}</td>
+                  <td className="mono">{z.footprint.length} corners</td>
+                  <td className="mono">
+                    height {(z.y_min ?? 0).toFixed(1)} to {(z.y_max ?? 3).toFixed(1)} m
+                  </td>
+                  <td className="faint">{z.source ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const ZONE_KINDS = ["walkway", "restricted", "work_area", "exit_zone", "custom"] as const;
+
+function AddZone({ worldId }: { worldId: string }) {
+  const create = useCreateZone(worldId);
+  const log = useUi((s) => s.log);
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState<(typeof ZONE_KINDS)[number]>("walkway");
+  const [min, setMin] = useState(["0", "0"]);
+  const [max, setMax] = useState(["5", "5"]);
+  const [local, setLocal] = useState<string | null>(null);
+
+  function submit() {
+    const [x0, z0] = min.map(num);
+    const [x1, z1] = max.map(num);
+    if ([x0, z0, x1, z1].some((v) => v === undefined || Number.isNaN(v))) {
+      setLocal("Corners need numbers for X and Z.");
+      return;
+    }
+    if (!(x1! > x0! && z1! > z0!)) {
+      setLocal("The second corner must be larger than the first in both X and Z.");
+      return;
+    }
+    setLocal(null);
+    const body: ZoneCreate = {
+      name,
+      kind,
+      // Counter-clockwise rectangle in (x, z).
+      footprint: [
+        [x0!, z0!],
+        [x1!, z0!],
+        [x1!, z1!],
+        [x0!, z1!],
+      ],
+    };
+    create.mutate(body, {
+      onSuccess: (z) => {
+        log({ kind: "world", status: "ok", title: `Added zone ${z.name}` });
+        setName("");
+      },
+    });
+  }
+
+  const corner = (label: string, v: string[], set: (f: (p: string[]) => string[]) => void) => (
+    <Field label={label}>
+      <div className="grid-2">
+        {v.map((value, i) => (
+          <input
+            key={i}
+            className="input mono"
+            inputMode="decimal"
+            aria-label={`${label} ${"XZ"[i]}`}
+            value={value}
+            onChange={(e) => set((p) => p.map((q, j) => (j === i ? e.target.value : q)))}
+          />
+        ))}
+      </div>
+    </Field>
+  );
+
+  return (
+    <section className="panel" data-testid="add-zone">
+      <div className="panel-head">
+        <Plus size={15} className="dim" />
+        <h2>Add a zone</h2>
+      </div>
+      <div className="section stack">
+        <div className="grid-2">
+          <Field label="Zone name">
+            <input
+              className="input"
+              value={name}
+              maxLength={200}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </Field>
+          <Field label="Zone kind">
+            <select
+              className="select"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as (typeof ZONE_KINDS)[number])}
+            >
+              {ZONE_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {k.replace("_", " ")}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <div className="grid-2">
+          {corner("First corner", min, setMin)}
+          {corner("Second corner", max, setMax)}
+        </div>
+        <div className="faint" style={{ fontSize: 11 }}>
+          A rectangle on the floor, corners in meters (X, Z). Walkway zones can be blocked in
+          simulations.
+        </div>
+        {local && (
+          <div className="notice err" role="alert">
+            <div>{local}</div>
+          </div>
+        )}
+        {create.isError && <ErrorNotice error={create.error} title="Could not add the zone" />}
+        {create.isSuccess && (
+          <div className="dim" data-testid="zone-added">
+            Zone added. The explorer and simulation screen show it immediately.
+          </div>
+        )}
+        <div>
+          <Button
+            variant="primary"
+            icon={Plus}
+            disabled={create.isPending || name.trim() === ""}
+            onClick={submit}
+          >
+            {create.isPending ? "Adding…" : "Add zone"}
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function AddEntity({ worldId }: { worldId: string }) {
   const create = useCreateEntity(worldId);

@@ -169,9 +169,9 @@ export function Unavailable({
     <div className="notice warn" role="status">
       <PlugZap size={16} />
       <div>
-        <div className="title">{feature} is not available yet</div>
+        <div className="title">{feature} is not available on this server</div>
         <div>{children}</div>
-        <div className="meta mono">Backend dependency: {endpoint}</div>
+        <div className="meta mono">Needs: {endpoint}</div>
       </div>
     </div>
   );

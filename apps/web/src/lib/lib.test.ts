@@ -15,6 +15,9 @@ import {
   buildScenarioPreview,
   describeModification,
   metricChange,
+  orderZonesForBlocking,
+  runBlockedReason,
+  suggestScenarios,
   type Modification,
 } from "./simulation";
 
@@ -250,5 +253,71 @@ describe("boundsOf", () => {
     ]);
     expect(b).toEqual({ min: [0, 0, -2], max: [6, 3, 1] });
     expect(boundsOf([])).toBeNull();
+  });
+});
+
+describe("simulation helpers", () => {
+  const z = (id: string, name: string, kind: string) =>
+    ({
+      id,
+      world_id: "w",
+      name,
+      kind,
+      footprint: [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+      ],
+    }) as unknown as Zone;
+  const e = (id: string, name: string, type: string) =>
+    ({
+      id,
+      world_id: "w",
+      name,
+      entity_type: type,
+      position: [0, 0, 0],
+    }) as unknown as SpatialEntity;
+
+  it("suggests blocking walkways and disabling exits from the world's own data", () => {
+    const s = suggestScenarios(
+      [e("x2", "West Exit", "exit"), e("m", "Press", "machine"), e("x1", "East Exit", "exit")],
+      [z("z1", "Storage", "work_area"), z("z2", "Main Pathway", "walkway")],
+    );
+    expect(s.map((x) => x.label)).toEqual([
+      "Block Main Pathway",
+      "Disable East Exit",
+      "Disable West Exit",
+    ]);
+    expect(s[0]?.modifications).toEqual([
+      { kind: "block_zone", zone: { kind: "zone_id", value: "z2" } },
+    ]);
+    expect(
+      suggestScenarios([e("m", "Press", "machine")], [z("z1", "Storage", "work_area")]),
+    ).toEqual([]);
+  });
+
+  it("lists walkway zones first for blocking", () => {
+    const ordered = orderZonesForBlocking([
+      z("a", "Storage", "work_area"),
+      z("b", "Main Pathway", "walkway"),
+      z("c", "Restricted", "restricted"),
+    ]);
+    expect(ordered.map((x) => x.name)).toEqual(["Main Pathway", "Restricted", "Storage"]);
+  });
+
+  it("explains why Run is disabled", () => {
+    const ok = {
+      checking: false,
+      available: true,
+      modifications: 1,
+      running: false,
+      validNumbers: true,
+    };
+    expect(runBlockedReason(ok)).toBeNull();
+    expect(runBlockedReason({ ...ok, modifications: 0 })).toMatch(/Add at least one change/);
+    expect(runBlockedReason({ ...ok, checking: true })).toMatch(/Checking/);
+    expect(runBlockedReason({ ...ok, available: false })).toMatch(/does not offer/);
+    expect(runBlockedReason({ ...ok, validNumbers: false })).toMatch(/positive numbers/);
+    expect(runBlockedReason({ ...ok, running: true })).toBe("Running…");
   });
 });

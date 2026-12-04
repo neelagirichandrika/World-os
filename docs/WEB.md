@@ -20,8 +20,8 @@ Contrast was checked by calculation against WCAG AA (4.5:1) for the main text pa
 |---|---|---|
 | `/` | Home: world library, recent environments (local), recent simulations, system activity, import and new-workspace dialogs | `GET /health`, `GET /openapi.json`, `GET /worlds` |
 | `/worlds/:id` | Explorer: hierarchy, 3D viewport, inspector / queries / layers tabs, activity timeline, command bar | `GET /worlds/{id}`, `/entities`, `/zones`, `POST /queries` |
-| `/worlds/:id/simulate` | Simulation workspace: scenario builder, before/after preview, run, metrics table, route comparison drawn in 3D (grey = before, pink = selected state), findings and assumptions, history that reopens stored results without re-running | `POST /simulations`, `GET /simulations` |
-| `/worlds/:id/manage` | World details, capabilities, rename, delete, version/share status (unavailable), import, add entity | `GET /worlds/{id}`, `PATCH`, `DELETE`, `POST /entities` |
+| `/worlds/:id/simulate` | Simulation workspace: suggested scenarios built from the world's walkways and exits, scenario builder (walkway zones listed first), before/after preview, run (with the reason shown whenever it is disabled), metrics table, route comparison drawn in 3D (grey = before, pink = selected state), findings and assumptions, history that reopens stored results without re-running (signed-in only; public-demo results are not saved) | `POST /simulations`, `GET /simulations` |
+| `/worlds/:id/manage` | World details, capabilities, contents table (every entity and zone), rename, delete, history, sharing, import, add entity, add zone; in the public demo a read-only version with creation explained as off | `GET /worlds/{id}`, `/entities`, `/zones`, `/versions`, `PATCH`, `DELETE`, `POST /entities`, `POST /zones` |
 
 ## Rules the code follows
 - **No fabricated data.** Every entity, distance, match and exclusion shown comes from an API response. The browser never computes a spatial answer. It only draws, picks and frames the camera.
@@ -53,7 +53,7 @@ For worlds with machines, conveyors or racks, the viewport adds decoration built
 `apps/web/.env.example`: `VITE_API_BASE_URL` (default `/api/v1`), `VITE_API_PROXY_TARGET` (dev/preview proxy, default `http://127.0.0.1:8000`), `VITE_DEV_USER` (dev-auth backends only). `VITE_EXPOSE_TEST_HOOKS=true` exposes the engine on `window` for the e2e suite. Use it for test builds only.
 
 ## Tests
-- `npm test`: 45 vitest unit tests covering the API client (errors, network failure, pagination, missing-endpoint detection), query builders and suggestions, formatting, simulation preview and metric comparison, feature detection, the store, the AI response mapping (`lib/ai.ts`: not-configured, clarify, unsupported, Retry-After, no raw server text) and the procedural factory parts (`scene/factory.ts`).
+- `npm test`: 52 vitest unit tests covering the API client (errors, network failure, pagination, missing-endpoint detection), query builders and suggestions, formatting, simulation preview and metric comparison, feature detection, the store, the AI response mapping (`lib/ai.ts`: not-configured, clarify, unsupported, Retry-After, no raw server text) and the procedural factory parts (`scene/factory.ts`).
 - `npm run scan:bundle`: fails if `dist/` contains key-like strings or the test hooks.
 - `node e2e/shots.mjs`: captures the main screens to `e2e/out/shot-*.png` with no assertions, for visual review. It has the same prerequisites as the browser suite.
 - `npm run test:e2e`: 29 browser checks against a real backend (setup in `DEVELOPMENT.md`). Last run: 29 of 29 with a real local model (`qwen3.5:4b`), no console errors:

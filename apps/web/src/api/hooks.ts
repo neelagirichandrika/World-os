@@ -16,6 +16,7 @@ import type {
   Vec3,
   World,
   Zone,
+  ZoneCreate,
 } from "./types";
 
 export const keys = {
@@ -44,7 +45,11 @@ export function useFeatures() {
     queryKey: ["features"],
     queryFn: async ({ signal }) => detectFeatures((await api.openapi(signal)).paths),
     staleTime: 60_000,
-    retry: false,
+    // A hosted backend that is waking up (cold start) can fail the first request. One failure
+    // must not mark every feature as missing for the rest of the session.
+    retry: 4,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 15_000),
+    refetchOnWindowFocus: true,
   });
   const health = useHealth();
   const detected = q.data ?? NO_FEATURES;
@@ -52,8 +57,12 @@ export function useFeatures() {
   return {
     features: { ...detected, aiQuery: aiState === "ready" },
     aiState,
+    /** Capabilities are known (the OpenAPI document was read). */
     loaded: q.isSuccess,
+    /** Still asking the server (including retries). Not the same as "missing". */
+    checking: q.isPending,
     error: q.error,
+    retry: () => void q.refetch(),
   };
 }
 
@@ -100,6 +109,17 @@ export function useCreateEntity(worldId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: EntityCreate) => api.createEntity(worldId, body),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.world(worldId) });
+      void qc.invalidateQueries({ queryKey: keys.worlds });
+    },
+  });
+}
+
+export function useCreateZone(worldId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ZoneCreate) => api.createZone(worldId, body),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.world(worldId) });
       void qc.invalidateQueries({ queryKey: keys.worlds });

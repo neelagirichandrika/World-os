@@ -400,16 +400,21 @@ await step("simulation workspace: build a scenario and preview it", async () => 
     `explorer highlights leaked into simulation: ${carried.highlights}`,
   );
   assert(carried.solid && !carried.model, `model overlay state leaked: ${JSON.stringify(carried)}`);
-  await page.locator("select").first().selectOption("block_zone");
-  await page.getByRole("combobox").nth(1).selectOption({ label: "Main Pathway" });
+  const kindSelect = page.getByTestId("sim-kind");
+  const targetSelect = page.getByTestId("sim-target");
+  await kindSelect.selectOption("block_zone");
+  await targetSelect.selectOption({ label: "Main Pathway" });
   await page.getByRole("button", { name: "Add to scenario" }).click();
-  await page.getByText("Block Main Pathway").waitFor();
-  await page.locator("select").first().selectOption("remove_entity");
-  await page.getByRole("combobox").nth(1).selectOption({ label: "Machine B" });
+  await page.getByTestId("modifications").getByText("Block Main Pathway").waitFor();
+  await kindSelect.selectOption("remove_entity");
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="sim-kind"]')?.value === "remove_entity",
+  );
+  await targetSelect.selectOption({ label: "Machine B" });
   await page.getByRole("button", { name: "Add to scenario" }).click();
-  await page.getByText("Remove Machine B").waitFor();
+  await page.getByTestId("modifications").getByText("Remove Machine B").waitFor();
   assert(
-    (await page.getByText("Running simulations is not available yet").count()) === 0,
+    (await page.getByText("Running simulations is not available on this server").count()) === 0,
     "simulations should be available on this backend",
   );
   await page.waitForTimeout(500);
@@ -522,6 +527,21 @@ await step(
     await page.getByLabel("Name", { exact: true }).fill("E2E Test Press");
     await page.getByRole("button", { name: "Add entity" }).click();
     await page.getByText("Added. The explorer shows it immediately.").waitFor({ timeout: 8000 });
+    // Zone creation: invalid corners are refused in the form, valid ones are stored by the API.
+    const zones = page.getByTestId("add-zone");
+    await page.getByLabel("Zone name").fill("E2E Loading Bay");
+    await page.getByLabel("Second corner X").fill("-1");
+    await zones.getByRole("button", { name: "Add zone" }).click();
+    await zones.getByText("The second corner must be larger").waitFor();
+    await page.getByLabel("Second corner X").fill("6");
+    await zones.getByRole("button", { name: "Add zone" }).click();
+    await page.getByTestId("zone-added").waitFor({ timeout: 8000 });
+    const zoneNames = await page.evaluate(async () => {
+      const id = location.pathname.split("/")[2];
+      return (await (await fetch(`/api/v1/worlds/${id}/zones`)).json()).items.map((z) => z.name);
+    });
+    assert(zoneNames.includes("E2E Loading Bay"), `zone not stored: ${zoneNames}`);
+    await page.getByTestId("contents").getByText("E2E Loading Bay").waitFor({ timeout: 8000 });
     await shot("09-manage");
     await page.getByRole("link", { name: "Explorer" }).click();
     await page

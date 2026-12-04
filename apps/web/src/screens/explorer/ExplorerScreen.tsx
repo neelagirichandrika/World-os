@@ -56,8 +56,8 @@ export function ExplorerScreen() {
       <div style={{ padding: 28, maxWidth: 560, margin: "0 auto" }}>
         {missing ? (
           <Empty icon={SearchX} title="World not found">
-            This world does not exist, or you do not have access to it. The backend may also have
-            restarted (this milestone stores data in memory).
+            This world does not exist, or you do not have access to it. If the server keeps data in
+            memory, a restart also removes worlds created since it started.
             <div style={{ marginTop: 10 }}>
               <Link to="/">
                 <Button>Back to the world library</Button>

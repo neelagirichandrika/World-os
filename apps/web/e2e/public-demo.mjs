@@ -101,32 +101,93 @@ await check("an AI question is not sent and explains the demo", async () => {
   );
 });
 
-await check("a simulation runs, shows results and is not saved", async () => {
+await check("Run simulation explains why it is disabled before a change is chosen", async () => {
   await page.getByRole("link", { name: "Simulate" }).click();
   await page.getByTestId("demo-sim-note").waitFor();
-  await page.locator("select").first().selectOption("block_zone");
-  await page.getByRole("combobox").nth(1).selectOption({ label: "Main Pathway" });
-  await page.getByRole("button", { name: "Add to scenario" }).click();
-  await page.getByRole("button", { name: "Run simulation" }).click();
-  const panel = page.getByTestId("sim-results");
-  await panel.waitFor({ timeout: 30_000 });
-  assert(/route_to_nearest_exit_m/.test(await panel.innerText()), "metrics missing");
-  const stored = await page.evaluate(async () => {
-    const id = location.pathname.split("/")[2];
-    const r = await fetch(`/api/v1/worlds/${id}/simulations`);
-    return (await r.json()).items.length;
-  });
-  assert(stored === 0, `${stored} simulation(s) were stored`);
+  const run = page.getByRole("button", { name: "Run simulation" });
+  await page.getByTestId("suggested-scenarios").waitFor({ timeout: 15_000 });
+  assert(await run.isDisabled(), "Run should wait for a change");
+  const reason = await page.getByTestId("run-reason").innerText();
+  assert(/Add at least one change/.test(reason), `no reason shown: ${reason}`);
+  // The zone picker lists the walkway (the zone routes use) first.
+  await page.locator("aside select").first().selectOption("block_zone");
+  const first = await page.locator("aside select").nth(1).locator("option").first().innerText();
+  assert(first === "Main Pathway", `first zone option is ${first}`);
 });
 
-await check("manage shows read-only notices instead of edit controls", async () => {
+await check(
+  "a suggested scenario runs on the engine and changes routes, nothing saved",
+  async () => {
+    const worldBefore = await page.evaluate(async () => {
+      const id = location.pathname.split("/")[2];
+      return (await (await fetch(`/api/v1/worlds/${id}`)).json()).version;
+    });
+    await page.getByTestId("suggested-scenarios").getByText("Block Main Pathway").click();
+    await page.getByTestId("modifications").getByText("Block Main Pathway").waitFor();
+    const run = page.getByRole("button", { name: "Run simulation" });
+    assert(await run.isEnabled(), "Run should be enabled after picking a scenario");
+    await run.click();
+    const panel = page.getByTestId("sim-results");
+    await panel.waitFor({ timeout: 30_000 });
+    const text = await panel.innerText();
+    assert(/route_to_nearest_exit_m/.test(text), "metrics missing");
+    // Blocking the walkway lengthens Machine B's route (5.40 m -> 6.35 m, computed by the engine).
+    assert(
+      /Machine B: route to Emergency Exit is 0\.95 m longer/.test(text),
+      `finding missing: ${text}`,
+    );
+    const done = await page.getByTestId("sim-done").innerText();
+    assert(/not saved/.test(done), `success notice: ${done}`);
+    const after = await page.evaluate(async () => {
+      const id = location.pathname.split("/")[2];
+      const sims = (await (await fetch(`/api/v1/worlds/${id}/simulations`)).json()).items.length;
+      const version = (await (await fetch(`/api/v1/worlds/${id}`)).json()).version;
+      return { sims, version };
+    });
+    assert(after.sims === 0, `${after.sims} simulation(s) were stored`);
+    assert(after.version === worldBefore, "the world changed");
+    // Disabling the only exit leaves every machine without a route ("no route", not 0 m).
+    await page.getByTestId("suggested-scenarios").getByText("Disable Emergency Exit").click();
+    await run.click();
+    await page.getByText("lose access to every exit").first().waitFor({ timeout: 30_000 });
+    assert(
+      (await page.getByTestId("sim-results").innerText()).includes("no route"),
+      "null shown as 0",
+    );
+  },
+);
+
+await check("a deep link to the simulation screen loads the app directly", async () => {
+  const url = page.url();
+  await page.goto(url, { waitUntil: "networkidle" });
+  await page.getByTestId("suggested-scenarios").waitFor({ timeout: 20_000 });
+});
+
+await check("simulate stays usable on a small screen", async () => {
+  await page.setViewportSize({ width: 820, height: 700 });
+  await page.waitForTimeout(400);
+  const run = page.getByRole("button", { name: "Run simulation" });
+  await run.scrollIntoViewIfNeeded();
+  assert(await run.isVisible(), "Run button not visible at 820 px");
+  await page.setViewportSize({ width: 1600, height: 900 });
+});
+
+await check("manage is a working read-only details screen", async () => {
   await page.getByRole("link", { name: "Manage" }).click();
   await page.getByText("Read-only public demo").first().waitFor();
+  const contents = page.getByTestId("contents");
+  await contents.getByText("Machine A").waitFor();
+  const rows = await contents.locator("tbody tr").count();
+  assert(rows === 14, `contents lists ${rows} rows, expected 11 entities + 3 zones`);
+  await page
+    .getByTestId("demo-add-disabled")
+    .getByText("Creation is off in the public demo")
+    .waitFor();
   assert((await page.getByLabel("World name").count()) === 0, "rename field shown");
-  assert(
-    (await page.getByRole("button", { name: "Add entity" }).count()) === 0,
-    "add entity shown",
-  );
+  for (const name of ["Add entity", "Add zone", "Import world…", "Delete world…", "Share"]) {
+    assert((await page.getByRole("button", { name, exact: true }).count()) === 0, `${name} shown`);
+  }
+  assert((await page.getByText("Saving:").count()) === 0, "contradictory save text shown");
 });
 
 await check(

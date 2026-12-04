@@ -11,6 +11,9 @@ import {
   buildScenarioPreview,
   describeModification,
   metricChange,
+  orderZonesForBlocking,
+  runBlockedReason,
+  suggestScenarios,
   type Modification,
 } from "../../lib/simulation";
 import { useUi } from "../../state/store";
@@ -41,7 +44,7 @@ export function SimulationScreen() {
   const { worldId } = useParams();
   const [params] = useSearchParams();
   const { world, entities, zones, entityList, zoneList, lookup } = useWorldData(worldId);
-  const { features } = useFeatures();
+  const { features, checking, error: featureError, retry: retryFeatures } = useFeatures();
   const readOnly = useAccess().publicDemo;
   const log = useUi((s) => s.log);
   const qc = useQueryClient();
@@ -91,8 +94,23 @@ export function SimulationScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset, zoneList]);
 
+  const suggestions = useMemo(() => suggestScenarios(entityList, zoneList), [entityList, zoneList]);
+  const validNumbers =
+    Number(agent) > 0 &&
+    Number.isFinite(Number(agent)) &&
+    Number(cell) > 0 &&
+    Number.isFinite(Number(cell));
+  const blockedReason = runBlockedReason({
+    checking,
+    available: features.simulations,
+    modifications: mods.length,
+    running,
+    validNumbers,
+  });
+
   const candidates = useMemo(() => {
-    if (kind === "block_zone") return zoneList.map((z) => ({ id: z.id, name: z.name }));
+    if (kind === "block_zone")
+      return orderZonesForBlocking(zoneList).map((z) => ({ id: z.id, name: z.name }));
     if (kind === "disable_exit")
       return entityList
         .filter((e) => e.entity_type === "exit")
@@ -102,7 +120,14 @@ export function SimulationScreen() {
     return entityList.map((e) => ({ id: e.id, name: e.name }));
   }, [kind, entityList, zoneList]);
 
-  useEffect(() => setTargetId(candidates[0]?.id ?? ""), [candidates]);
+  // Keep the user's pick when the lists refetch; fall back to the first candidate otherwise.
+  useEffect(
+    () =>
+      setTargetId((prev) =>
+        candidates.some((c) => c.id === prev) ? prev : (candidates[0]?.id ?? ""),
+      ),
+    [candidates],
+  );
 
   const preview = useMemo(
     () => (phase === "after" ? buildScenarioPreview(mods, entityList, zoneList) : null),
@@ -129,7 +154,7 @@ export function SimulationScreen() {
   }
 
   async function run() {
-    if (!world.data || mods.length === 0) return;
+    if (!world.data || blockedReason !== null) return;
     setRunning(true);
     setError(null);
     setResult(null);
@@ -180,6 +205,32 @@ export function SimulationScreen() {
   return (
     <div className="workspace">
       <aside aria-label="Scenario configuration">
+        {suggestions.length > 0 && (
+          <div className="section" data-testid="suggested-scenarios">
+            <div className="section-title">Suggested scenarios</div>
+            <div className="stack" style={{ gap: 6 }}>
+              {suggestions.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="list-row"
+                  title={s.hint}
+                  onClick={() => {
+                    setMods(s.modifications);
+                    setResult(null);
+                    setError(null);
+                  }}
+                >
+                  <span className="grow">{s.label}</span>
+                  <span className="faint">use</span>
+                </button>
+              ))}
+            </div>
+            <div className="faint" style={{ marginTop: 6, fontSize: 11 }}>
+              Built from this world's walkways and exits. Pick one, then press Run.
+            </div>
+          </div>
+        )}
         <div className="section">
           <div className="section-title">
             <FlaskConical size={14} /> Scenario
@@ -188,6 +239,7 @@ export function SimulationScreen() {
             <Field label="Change to apply">
               <select
                 className="select"
+                data-testid="sim-kind"
                 value={kind}
                 onChange={(e) => setKind(e.target.value as Kind)}
               >
@@ -201,6 +253,7 @@ export function SimulationScreen() {
             <Field label={kind === "block_zone" ? "Zone" : "Object"}>
               <select
                 className="select"
+                data-testid="sim-target"
                 value={targetId}
                 onChange={(e) => setTargetId(e.target.value)}
                 disabled={candidates.length === 0}
@@ -246,7 +299,7 @@ export function SimulationScreen() {
           </div>
         </div>
 
-        <div className="section">
+        <div className="section" data-testid="modifications">
           <div className="section-title">Modifications ({mods.length})</div>
           {mods.length === 0 ? (
             <span className="dim">Nothing yet. Add at least one change.</span>
@@ -295,22 +348,48 @@ export function SimulationScreen() {
         </div>
 
         <div className="section">
-          {!features.simulations && (
+          {!checking && !features.simulations && (
             <div style={{ marginBottom: 10 }}>
-              <Unavailable feature="Running simulations" endpoint="POST /worlds/{id}/simulations">
-                You can build and preview a scenario now. This backend does not expose the
-                simulations endpoint, so it cannot be run.
-              </Unavailable>
+              {featureError ? (
+                <>
+                  <ErrorNotice
+                    error={featureError}
+                    title="Could not read what this server supports"
+                  />
+                  <div style={{ marginTop: 8 }}>
+                    <Button small onClick={retryFeatures}>
+                      Try again
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <Unavailable feature="Running simulations" endpoint="POST /worlds/{id}/simulations">
+                  You can build and preview a scenario here, but this server does not offer the
+                  simulation endpoint.
+                </Unavailable>
+              )}
             </div>
           )}
           <Button
             variant="primary"
             icon={Play}
-            disabled={!features.simulations || mods.length === 0 || running}
+            disabled={blockedReason !== null}
             onClick={() => void run()}
+            aria-describedby="run-reason"
           >
             {running ? "Running…" : "Run simulation"}
           </Button>
+          <div
+            id="run-reason"
+            className="faint"
+            style={{ marginTop: 6, fontSize: 11 }}
+            data-testid="run-reason"
+          >
+            {blockedReason ??
+              (readOnly
+                ? "Runs on the backend engine. In the public demo the result is shown but not saved."
+                : "Runs on the backend engine and is saved to this world's history.")}
+          </div>
         </div>
 
         <div className="section">
@@ -402,6 +481,17 @@ export function SimulationScreen() {
           {running && (
             <div style={{ padding: 14 }}>
               <Pending label="Running scenario…" />
+            </div>
+          )}
+          {result && (
+            <div style={{ padding: "12px 14px 0" }} data-testid="sim-done">
+              <InfoNotice
+                title={`Simulation ${shortId(result.scenario_id)} computed by the backend engine`}
+              >
+                {readOnly
+                  ? "Public demo: this result is shown to you only and was not saved. The world was not changed."
+                  : "Saved to this world's simulation history. The world itself was not changed."}
+              </InfoNotice>
             </div>
           )}
           {result ? (
