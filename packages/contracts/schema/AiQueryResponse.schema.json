@@ -1,0 +1,848 @@
+{
+  "$defs": {
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity Type"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "DistanceTo": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "distance_to",
+          "title": "Kind",
+          "type": "string"
+        },
+        "measure": {
+          "default": "footprint",
+          "enum": [
+            "footprint",
+            "centroid"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "of": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "of"
+      ],
+      "title": "DistanceTo",
+      "type": "object"
+    },
+    "Exclude": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "exclude",
+          "title": "Kind",
+          "type": "string"
+        },
+        "refs": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "refs"
+      ],
+      "title": "Exclude",
+      "type": "object"
+    },
+    "Exclusion": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "no_geometry",
+            "low_confidence",
+            "unknown_confidence"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity_id",
+        "reason"
+      ],
+      "title": "Exclusion",
+      "type": "object"
+    },
+    "InsideZone": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "inside_zone",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mode": {
+          "default": "overlaps",
+          "enum": [
+            "fully_inside",
+            "overlaps",
+            "centroid_inside"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "zone": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "zone"
+      ],
+      "title": "InsideZone",
+      "type": "object"
+    },
+    "IntersectsWith": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "intersects_with",
+          "title": "Kind",
+          "type": "string"
+        },
+        "of": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "of"
+      ],
+      "title": "IntersectsWith",
+      "type": "object"
+    },
+    "Marker": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity Id"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "position": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Position",
+          "type": "array"
+        }
+      },
+      "required": [
+        "position"
+      ],
+      "title": "Marker",
+      "type": "object"
+    },
+    "NearestTo": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "nearest_to",
+          "title": "Kind",
+          "type": "string"
+        },
+        "measure": {
+          "default": "footprint",
+          "enum": [
+            "footprint",
+            "centroid"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "of": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "of"
+      ],
+      "title": "NearestTo",
+      "type": "object"
+    },
+    "QueryFilters": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_types": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]{1,39}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity Types"
+        },
+        "max_results": {
+          "default": 50,
+          "maximum": 200,
+          "minimum": 1,
+          "title": "Max Results",
+          "type": "integer"
+        },
+        "min_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Confidence"
+        },
+        "name_contains": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name Contains"
+        }
+      },
+      "title": "QueryFilters",
+      "type": "object"
+    },
+    "QueryGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "markers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Marker"
+          },
+          "title": "Markers",
+          "type": "array"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route"
+        },
+        "zone_footprint": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Zone Footprint"
+        }
+      },
+      "title": "QueryGeometry",
+      "type": "object"
+    },
+    "QueryMethod": {
+      "additionalProperties": false,
+      "properties": {
+        "distance_measure": {
+          "anyOf": [
+            {
+              "enum": [
+                "footprint",
+                "centroid"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance Measure"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "snapshot_hash": {
+          "title": "Snapshot Hash",
+          "type": "string"
+        },
+        "world_version": {
+          "title": "World Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "engine_version",
+        "world_version",
+        "snapshot_hash"
+      ],
+      "title": "QueryMethod",
+      "type": "object"
+    },
+    "QueryResult": {
+      "additionalProperties": false,
+      "properties": {
+        "excluded": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Exclusion"
+          },
+          "title": "Excluded",
+          "type": "array"
+        },
+        "geometry": {
+          "$ref": "#/$defs/QueryGeometry",
+          "default": {
+            "markers": [],
+            "route": null,
+            "zone_footprint": null
+          }
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/ResultItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "method": {
+          "$ref": "#/$defs/QueryMethod"
+        },
+        "query": {
+          "$ref": "#/$defs/SpatialQuery"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "query",
+        "items",
+        "method"
+      ],
+      "title": "QueryResult",
+      "type": "object"
+    },
+    "Ref": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "entity_id",
+            "entity_name",
+            "entity_type",
+            "zone_id",
+            "zone_name"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "Ref",
+      "type": "object"
+    },
+    "ResultItem": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "distance_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance M"
+        },
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "entity_type": {
+          "pattern": "^[a-z][a-z0-9_]{1,39}$",
+          "title": "Entity Type",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "position": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Position",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "name",
+        "entity_type",
+        "position"
+      ],
+      "title": "ResultItem",
+      "type": "object"
+    },
+    "RouteBetween": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_radius_m": {
+          "default": 0.4,
+          "exclusiveMinimum": 0,
+          "maximum": 5,
+          "title": "Agent Radius M",
+          "type": "number"
+        },
+        "avoid": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 10,
+          "title": "Avoid",
+          "type": "array"
+        },
+        "destination": {
+          "$ref": "#/$defs/Ref"
+        },
+        "kind": {
+          "const": "route_between",
+          "title": "Kind",
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "origin",
+        "destination"
+      ],
+      "title": "RouteBetween",
+      "type": "object"
+    },
+    "SpatialQuery": {
+      "additionalProperties": false,
+      "properties": {
+        "filters": {
+          "$ref": "#/$defs/QueryFilters",
+          "default": {
+            "entity_types": null,
+            "max_results": 50,
+            "min_confidence": null,
+            "name_contains": null
+          }
+        },
+        "query_type": {
+          "enum": [
+            "find_within_distance",
+            "find_nearest",
+            "objects_in_zone",
+            "route",
+            "obstacles_on_route",
+            "intersections",
+            "distance"
+          ],
+          "title": "Query Type",
+          "type": "string"
+        },
+        "spatial_constraints": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "distance_to": "#/$defs/DistanceTo",
+                "exclude": "#/$defs/Exclude",
+                "inside_zone": "#/$defs/InsideZone",
+                "intersects_with": "#/$defs/IntersectsWith",
+                "nearest_to": "#/$defs/NearestTo",
+                "route_between": "#/$defs/RouteBetween",
+                "within_distance": "#/$defs/WithinDistance"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/WithinDistance"
+              },
+              {
+                "$ref": "#/$defs/NearestTo"
+              },
+              {
+                "$ref": "#/$defs/InsideZone"
+              },
+              {
+                "$ref": "#/$defs/Exclude"
+              },
+              {
+                "$ref": "#/$defs/RouteBetween"
+              },
+              {
+                "$ref": "#/$defs/DistanceTo"
+              },
+              {
+                "$ref": "#/$defs/IntersectsWith"
+              }
+            ]
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Spatial Constraints",
+          "type": "array"
+        },
+        "target_entity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "query_type",
+        "spatial_constraints"
+      ],
+      "title": "SpatialQuery",
+      "type": "object"
+    },
+    "WithinDistance": {
+      "additionalProperties": false,
+      "properties": {
+        "distance_m": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "title": "Distance M",
+          "type": "number"
+        },
+        "kind": {
+          "const": "within_distance",
+          "title": "Kind",
+          "type": "string"
+        },
+        "measure": {
+          "default": "footprint",
+          "enum": [
+            "footprint",
+            "centroid"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "of": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "of",
+        "distance_m"
+      ],
+      "title": "WithinDistance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Result of POST /worlds/{id}/ai-query. `result` (from the spatial engine) is the source of\ntruth; every other text field is derived from it or labelled as interpretation.",
+  "properties": {
+    "assumptions": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "candidates": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Candidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "clarification": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Clarification"
+    },
+    "evidence": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "explanation": {
+      "title": "Explanation",
+      "type": "string"
+    },
+    "explanation_source": {
+      "default": "engine_summary",
+      "enum": [
+        "engine_summary",
+        "model_checked"
+      ],
+      "title": "Explanation Source",
+      "type": "string"
+    },
+    "intent": {
+      "enum": [
+        "radius_search",
+        "nearest",
+        "distance",
+        "zone_containment",
+        "intersection",
+        "route",
+        "obstacles_on_route",
+        "clarification",
+        "unsupported"
+      ],
+      "title": "Intent",
+      "type": "string"
+    },
+    "matched_entity_ids": {
+      "default": [],
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Matched Entity Ids",
+      "type": "array"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model"
+    },
+    "query": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SpatialQuery"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "query_id": {
+      "format": "uuid",
+      "title": "Query Id",
+      "type": "string"
+    },
+    "question": {
+      "title": "Question",
+      "type": "string"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/QueryResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "needs_clarification",
+        "unsupported"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "warnings": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "world_id": {
+      "format": "uuid",
+      "title": "World Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "query_id",
+    "world_id",
+    "question",
+    "status",
+    "intent",
+    "explanation"
+  ],
+  "title": "AiQueryResponse",
+  "type": "object"
+}

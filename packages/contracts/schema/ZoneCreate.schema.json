@@ -1,0 +1,65 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "description": "Request body for POST /worlds/{id}/zones. Server assigns id, world_id and source=user.",
+  "properties": {
+    "footprint": {
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+      },
+      "maxItems": 1000,
+      "minItems": 3,
+      "title": "Footprint",
+      "type": "array"
+    },
+    "kind": {
+      "default": "custom",
+      "enum": [
+        "work_area",
+        "restricted",
+        "walkway",
+        "exit_zone",
+        "custom"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "default": {},
+      "title": "Metadata",
+      "type": "object"
+    },
+    "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "y_max": {
+      "default": 3.0,
+      "title": "Y Max",
+      "type": "number"
+    },
+    "y_min": {
+      "default": 0.0,
+      "title": "Y Min",
+      "type": "number"
+    }
+  },
+  "required": [
+    "name",
+    "footprint"
+  ],
+  "title": "ZoneCreate",
+  "type": "object"
+}

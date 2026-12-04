@@ -1,0 +1,542 @@
+{
+    "description":  "Synthetic factory. Floor is x 0..40, z 0..30 (meters, Y-up). All distances are footprint (axis-aligned rectangle to rectangle) distances and can be verified by hand.",
+    "world":  {
+                  "id":  "00000000-0000-4000-8000-000000000001",
+                  "name":  "Synthetic Factory",
+                  "status":  "ready",
+                  "version":  1,
+                  "assets":  [
+
+                             ],
+                  "coordinate_system":  {
+                                            "up_axis":  "y",
+                                            "handedness":  "right",
+                                            "unit":  "meter",
+                                            "unit_scale_applied":  1
+                                        },
+                  "capabilities":  {
+                                       "render":  true,
+                                       "metric_scale":  true,
+                                       "entities":  true,
+                                       "collision":  true,
+                                       "semantics":  "partial"
+                                   },
+                  "metadata":  {
+
+                               },
+                  "created_at":  "2025-01-01T00:00:00Z"
+              },
+    "entities":  [
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000101",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "Emergency Exit A",
+                         "entity_type":  "exit",
+                         "position":  [
+                                          0.25,
+                                          1.1,
+                                          14
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "bounding_box":  {
+                                              "min":  [
+                                                          0,
+                                                          0,
+                                                          13
+                                                      ],
+                                              "max":  [
+                                                          0.5,
+                                                          2.2,
+                                                          15
+                                                      ],
+                                              "frame":  "world"
+                                          },
+                         "confidence":  0.95,
+                         "source":  "rule",
+                         "is_obstacle":  false,
+                         "metadata":  {
+
+                                      }
+                     },
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000102",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "Emergency Exit B",
+                         "entity_type":  "exit",
+                         "position":  [
+                                          39.75,
+                                          1.1,
+                                          14
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "bounding_box":  {
+                                              "min":  [
+                                                          39.5,
+                                                          0,
+                                                          13
+                                                      ],
+                                              "max":  [
+                                                          40,
+                                                          2.2,
+                                                          15
+                                                      ],
+                                              "frame":  "world"
+                                          },
+                         "confidence":  0.95,
+                         "source":  "rule",
+                         "is_obstacle":  false,
+                         "metadata":  {
+
+                                      }
+                     },
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000103",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "Main Entrance",
+                         "entity_type":  "entrance",
+                         "position":  [
+                                          20,
+                                          1.25,
+                                          29.75
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "bounding_box":  {
+                                              "min":  [
+                                                          19,
+                                                          0,
+                                                          29.5
+                                                      ],
+                                              "max":  [
+                                                          21,
+                                                          2.5,
+                                                          30
+                                                      ],
+                                              "frame":  "world"
+                                          },
+                         "confidence":  0.95,
+                         "source":  "rule",
+                         "is_obstacle":  false,
+                         "metadata":  {
+
+                                      }
+                     },
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000201",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "CNC-01",
+                         "entity_type":  "machine",
+                         "position":  [
+                                          4,
+                                          1,
+                                          13
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "bounding_box":  {
+                                              "min":  [
+                                                          3,
+                                                          0,
+                                                          12
+                                                      ],
+                                              "max":  [
+                                                          5,
+                                                          2,
+                                                          14
+                                                      ],
+                                              "frame":  "world"
+                                          },
+                         "confidence":  0.9,
+                         "source":  "rule",
+                         "is_obstacle":  true,
+                         "metadata":  {
+
+                                      }
+                     },
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000202",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "Press-02",
+                         "entity_type":  "machine",
+                         "position":  [
+                                          5.5,
+                                          1.25,
+                                          21.5
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "bounding_box":  {
+                                              "min":  [
+                                                          4,
+                                                          0,
+                                                          20
+                                                      ],
+                                              "max":  [
+                                                          7,
+                                                          2.5,
+                                                          23
+                                                      ],
+                                              "frame":  "world"
+                                          },
+                         "confidence":  0.9,
+                         "source":  "rule",
+                         "is_obstacle":  true,
+                         "metadata":  {
+
+                                      }
+                     },
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000203",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "Lathe-03",
+                         "entity_type":  "machine",
+                         "position":  [
+                                          19.5,
+                                          1,
+                                          6.5
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "bounding_box":  {
+                                              "min":  [
+                                                          18,
+                                                          0,
+                                                          5
+                                                      ],
+                                              "max":  [
+                                                          21,
+                                                          2,
+                                                          8
+                                                      ],
+                                              "frame":  "world"
+                                          },
+                         "confidence":  0.9,
+                         "source":  "rule",
+                         "is_obstacle":  true,
+                         "metadata":  {
+
+                                      }
+                     },
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000204",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "Mill-04",
+                         "entity_type":  "machine",
+                         "position":  [
+                                          19.5,
+                                          1,
+                                          25.5
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "bounding_box":  {
+                                              "min":  [
+                                                          18,
+                                                          0,
+                                                          24
+                                                      ],
+                                              "max":  [
+                                                          21,
+                                                          2,
+                                                          27
+                                                      ],
+                                              "frame":  "world"
+                                          },
+                         "confidence":  0.9,
+                         "source":  "rule",
+                         "is_obstacle":  true,
+                         "metadata":  {
+
+                                      }
+                     },
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000205",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "Robot-05",
+                         "entity_type":  "machine",
+                         "position":  [
+                                          31.5,
+                                          1.25,
+                                          13.5
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "bounding_box":  {
+                                              "min":  [
+                                                          30,
+                                                          0,
+                                                          12
+                                                      ],
+                                              "max":  [
+                                                          33,
+                                                          2.5,
+                                                          15
+                                                      ],
+                                              "frame":  "world"
+                                          },
+                         "confidence":  0.9,
+                         "source":  "rule",
+                         "is_obstacle":  true,
+                         "metadata":  {
+
+                                      }
+                     },
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000206",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "Packer-06",
+                         "entity_type":  "machine",
+                         "position":  [
+                                          35.5,
+                                          1,
+                                          21.5
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "bounding_box":  {
+                                              "min":  [
+                                                          34,
+                                                          0,
+                                                          20
+                                                      ],
+                                              "max":  [
+                                                          37,
+                                                          2,
+                                                          23
+                                                      ],
+                                              "frame":  "world"
+                                          },
+                         "confidence":  0.9,
+                         "source":  "rule",
+                         "is_obstacle":  true,
+                         "metadata":  {
+
+                                      }
+                     },
+                     {
+                         "id":  "00000000-0000-4000-8000-000000000301",
+                         "world_id":  "00000000-0000-4000-8000-000000000001",
+                         "name":  "Legacy Tag",
+                         "entity_type":  "unknown",
+                         "position":  [
+                                          10,
+                                          0,
+                                          10
+                                      ],
+                         "rotation":  [
+                                          0,
+                                          0,
+                                          0,
+                                          1
+                                      ],
+                         "confidence":  null,
+                         "source":  "import",
+                         "is_obstacle":  true,
+                         "metadata":  {
+
+                                      }
+                     }
+                 ],
+    "zones":  [
+                  {
+                      "id":  "00000000-0000-4000-8000-000000000401",
+                      "world_id":  "00000000-0000-4000-8000-000000000001",
+                      "name":  "Assembly Zone",
+                      "kind":  "work_area",
+                      "footprint":  [
+                                        [
+                                            1,
+                                            10
+                                        ],
+                                        [
+                                            8,
+                                            10
+                                        ],
+                                        [
+                                            8,
+                                            24
+                                        ],
+                                        [
+                                            1,
+                                            24
+                                        ]
+                                    ],
+                      "y_min":  0,
+                      "y_max":  3,
+                      "source":  "user",
+                      "metadata":  {
+
+                                   }
+                  }
+              ],
+    "expected_queries":  [
+                             {
+                                 "name":  "machines within 5 m of Emergency Exit A",
+                                 "query":  {
+                                               "query_type":  "find_within_distance",
+                                               "target_entity":  {
+                                                                     "kind":  "entity_type",
+                                                                     "value":  "machine"
+                                                                 },
+                                               "spatial_constraints":  [
+                                                                           {
+                                                                               "distance_m":  5,
+                                                                               "of":  {
+                                                                                          "kind":  "entity_name",
+                                                                                          "value":  "Emergency Exit A"
+                                                                                      },
+                                                                               "measure":  "footprint",
+                                                                               "kind":  "within_distance"
+                                                                           }
+                                                                       ]
+                                           },
+                                 "expect":  {
+                                                "items":  [
+                                                              {
+                                                                  "entity_id":  "00000000-0000-4000-8000-000000000201",
+                                                                  "distance_m":  2.5
+                                                              }
+                                                          ],
+                                                "excluded":  [
+
+                                                             ]
+                                            }
+                             },
+                             {
+                                 "name":  "machine closest to Main Entrance",
+                                 "query":  {
+                                               "query_type":  "find_nearest",
+                                               "target_entity":  {
+                                                                     "kind":  "entity_type",
+                                                                     "value":  "machine"
+                                                                 },
+                                               "spatial_constraints":  [
+                                                                           {
+                                                                               "measure":  "footprint",
+                                                                               "of":  {
+                                                                                          "kind":  "entity_name",
+                                                                                          "value":  "Main Entrance"
+                                                                                      },
+                                                                               "kind":  "nearest_to"
+                                                                           }
+                                                                       ],
+                                               "filters":  {
+                                                               "max_results":  1
+                                                           }
+                                           },
+                                 "expect":  {
+                                                "items":  [
+                                                              {
+                                                                  "entity_id":  "00000000-0000-4000-8000-000000000204",
+                                                                  "distance_m":  2.5
+                                                              }
+                                                          ]
+                                            }
+                             },
+                             {
+                                 "name":  "nearest alternative exit to Emergency Exit A",
+                                 "query":  {
+                                               "query_type":  "find_nearest",
+                                               "target_entity":  {
+                                                                     "kind":  "entity_type",
+                                                                     "value":  "exit"
+                                                                 },
+                                               "spatial_constraints":  [
+                                                                           {
+                                                                               "measure":  "footprint",
+                                                                               "of":  {
+                                                                                          "kind":  "entity_name",
+                                                                                          "value":  "Emergency Exit A"
+                                                                                      },
+                                                                               "kind":  "nearest_to"
+                                                                           },
+                                                                           {
+                                                                               "kind":  "exclude",
+                                                                               "refs":  [
+                                                                                            {
+                                                                                                "kind":  "entity_name",
+                                                                                                "value":  "Emergency Exit A"
+                                                                                            }
+                                                                                        ]
+                                                                           }
+                                                                       ],
+                                               "filters":  {
+                                                               "max_results":  1
+                                                           }
+                                           },
+                                 "expect":  {
+                                                "items":  [
+                                                              {
+                                                                  "entity_id":  "00000000-0000-4000-8000-000000000102",
+                                                                  "distance_m":  39
+                                                              }
+                                                          ]
+                                            }
+                             },
+                             {
+                                 "name":  "objects inside Assembly Zone (overlaps)",
+                                 "query":  {
+                                               "query_type":  "objects_in_zone",
+                                               "spatial_constraints":  [
+                                                                           {
+                                                                               "zone":  {
+                                                                                            "kind":  "zone_name",
+                                                                                            "value":  "Assembly Zone"
+                                                                                        },
+                                                                               "mode":  "overlaps",
+                                                                               "kind":  "inside_zone"
+                                                                           }
+                                                                       ]
+                                           },
+                                 "expect":  {
+                                                "items":  [
+                                                              {
+                                                                  "entity_id":  "00000000-0000-4000-8000-000000000201"
+                                                              },
+                                                              {
+                                                                  "entity_id":  "00000000-0000-4000-8000-000000000202"
+                                                              }
+                                                          ],
+                                                "order":  "unordered"
+                                            }
+                             }
+                         ]
+}

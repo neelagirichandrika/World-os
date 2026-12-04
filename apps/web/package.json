@@ -1,0 +1,44 @@
+{
+    "name": "worldos-web",
+    "private": true,
+    "version": "0.1.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "tsc --noEmit && vite build",
+        "typecheck": "tsc --noEmit",
+        "preview": "vite preview",
+        "format": "prettier --write src",
+        "format:check": "prettier --check src",
+        "gen:types": "json2ts -i ../../packages/contracts/schema -o src/api/generated",
+        "test": "vitest run",
+        "test:e2e": "node e2e/smoke.mjs",
+        "scan:bundle": "node scripts/scan-bundle.mjs",
+        "build:e2e": "tsc --noEmit && vite build"
+    },
+    "dependencies": {
+        "@fontsource/archivo-black": "^5.3.0",
+        "@fontsource/ibm-plex-mono": "^5.3.0",
+        "@fontsource/shrikhand": "^5.3.0",
+        "@tanstack/react-query": "^5.108.4",
+        "lucide-react": "^1.86.0",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1",
+        "react-router-dom": "^6.30.6",
+        "three": "^0.170.0",
+        "zustand": "^4.5.7"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.11",
+        "@types/react": "^18.3.3",
+        "@types/react-dom": "^18.3.0",
+        "@types/three": "^0.170.0",
+        "@vitejs/plugin-react": "^4.3.1",
+        "json-schema-to-typescript": "^15.0.0",
+        "playwright-core": "^1.65.2",
+        "prettier": "^3.3.3",
+        "typescript": "^5.5.3",
+        "vite": "^5.4.0",
+        "vitest": "^2.1.9"
+    }
+}

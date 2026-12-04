@@ -1,0 +1,340 @@
+{
+  "$defs": {
+    "AssetRef": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "format": "uuid",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "glb",
+            "gltf",
+            "splat",
+            "proxy_glb",
+            "thumbnail"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "rejection_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rejection Reason"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Bytes"
+        },
+        "status": {
+          "enum": [
+            "pending_upload",
+            "quarantined",
+            "validating",
+            "ready",
+            "rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "transform": {
+          "$ref": "#/$defs/AssetTransform",
+          "default": {
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "scale": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        }
+      },
+      "required": [
+        "asset_id",
+        "kind",
+        "status"
+      ],
+      "title": "AssetRef",
+      "type": "object"
+    },
+    "AssetTransform": {
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Position",
+          "type": "array"
+        },
+        "rotation": {
+          "default": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Rotation",
+          "type": "array"
+        },
+        "scale": {
+          "default": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Scale",
+          "type": "array"
+        }
+      },
+      "title": "AssetTransform",
+      "type": "object"
+    },
+    "CoordinateSystem": {
+      "additionalProperties": false,
+      "properties": {
+        "handedness": {
+          "const": "right",
+          "default": "right",
+          "title": "Handedness",
+          "type": "string"
+        },
+        "unit": {
+          "const": "meter",
+          "default": "meter",
+          "title": "Unit",
+          "type": "string"
+        },
+        "unit_scale_applied": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "title": "Unit Scale Applied",
+          "type": "number"
+        },
+        "up_axis": {
+          "const": "y",
+          "default": "y",
+          "title": "Up Axis",
+          "type": "string"
+        }
+      },
+      "title": "CoordinateSystem",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "World": {
+      "additionalProperties": false,
+      "properties": {
+        "assets": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AssetRef"
+          },
+          "title": "Assets",
+          "type": "array"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/WorldCapabilities",
+          "default": {
+            "collision": false,
+            "entities": false,
+            "metric_scale": false,
+            "render": false,
+            "semantics": "none"
+          }
+        },
+        "coordinate_system": {
+          "$ref": "#/$defs/CoordinateSystem",
+          "default": {
+            "handedness": "right",
+            "unit": "meter",
+            "unit_scale_applied": 1.0,
+            "up_axis": "y"
+          }
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "default": {},
+          "title": "Metadata",
+          "type": "object"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "status": {
+          "default": "created",
+          "enum": [
+            "created",
+            "processing",
+            "ready",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "version": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "created_at"
+      ],
+      "title": "World",
+      "type": "object"
+    },
+    "WorldCapabilities": {
+      "additionalProperties": false,
+      "description": "What this world supports. Derived by the ingest pipeline, never trusted from the client.",
+      "properties": {
+        "collision": {
+          "default": false,
+          "title": "Collision",
+          "type": "boolean"
+        },
+        "entities": {
+          "default": false,
+          "title": "Entities",
+          "type": "boolean"
+        },
+        "metric_scale": {
+          "default": false,
+          "title": "Metric Scale",
+          "type": "boolean"
+        },
+        "render": {
+          "default": false,
+          "title": "Render",
+          "type": "boolean"
+        },
+        "semantics": {
+          "default": "none",
+          "enum": [
+            "none",
+            "partial",
+            "full"
+          ],
+          "title": "Semantics",
+          "type": "string"
+        }
+      },
+      "title": "WorldCapabilities",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Response of POST /worlds/{id}/assets: what a GLB import added to the world.",
+  "properties": {
+    "entities_created": {
+      "minimum": 0,
+      "title": "Entities Created",
+      "type": "integer"
+    },
+    "entities_without_geometry": {
+      "minimum": 0,
+      "title": "Entities Without Geometry",
+      "type": "integer"
+    },
+    "skipped": {
+      "minimum": 0,
+      "title": "Skipped",
+      "type": "integer"
+    },
+    "warnings": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "world": {
+      "$ref": "#/$defs/World"
+    }
+  },
+  "required": [
+    "entities_created",
+    "entities_without_geometry",
+    "skipped",
+    "world"
+  ],
+  "title": "AssetImportResult",
+  "type": "object"
+}

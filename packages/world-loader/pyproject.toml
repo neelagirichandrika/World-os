@@ -1,0 +1,13 @@
+[project]
+name = "worldos-loader"
+version = "0.1.0"
+description = "Validates and parses uploaded 3D assets into contract entities. Runs only in the worker."
+requires-python = ">=3.11"
+dependencies = ["worldos-contracts", "pygltflib>=1.16", "numpy>=1.26"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["worldos_loader*"]

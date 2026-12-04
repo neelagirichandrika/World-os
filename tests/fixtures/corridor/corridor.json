@@ -1,0 +1,96 @@
+{
+  "synthetic": true,
+  "description": "SYNTHETIC hand-verifiable corridor for exit-accessibility simulation. One machine between two exits in a walled corridor. Walls leave only grid rows z = 0.375, 0.625, 0.875 free for a 0.4 m agent on the 0.25 m grid (cell centres are at 0.125 + k*0.25), and those rows lie inside the z-span [0.125, 1.125] shared by the machine and both exits, so every route is a straight horizontal line and its length is the face-to-face gap. Machine faces: x = 0 (west) and x = 1 (east). West Exit east face x = -3: gap 3.0 m. East Exit west face x = 9: gap 8.0 m. Free-row check: wall south top face z = -0.3, row 0.125 square [0, 0.25] is 0.3 m away (< 0.4, blocked), row 0.375 square [0.25, 0.5] is 0.55 m away (free); wall north bottom face z = 1.425, row 0.875 square [0.75, 1.0] is 0.425 m away (free), row 1.125 square [1.0, 1.25] is 0.175 m away (blocked).",
+  "world": { "id": "c0ffee00-0000-4000-8000-000000000001", "name": "Hand-verified corridor (SYNTHETIC)" },
+  "entities": [
+    {
+      "id": "c0ffee00-0000-4000-8000-000000000101",
+      "world_id": "c0ffee00-0000-4000-8000-000000000001",
+      "name": "Machine M",
+      "entity_type": "machine",
+      "position": [0.5, 0.0, 0.625],
+      "bounding_box": { "min": [0.0, 0.0, 0.125], "max": [1.0, 1.5, 1.125] },
+      "source": "user",
+      "is_obstacle": true
+    },
+    {
+      "id": "c0ffee00-0000-4000-8000-000000000102",
+      "world_id": "c0ffee00-0000-4000-8000-000000000001",
+      "name": "West Exit",
+      "entity_type": "exit",
+      "position": [-3.5, 0.0, 0.625],
+      "bounding_box": { "min": [-4.0, 0.0, 0.125], "max": [-3.0, 2.0, 1.125] },
+      "source": "user",
+      "is_obstacle": false
+    },
+    {
+      "id": "c0ffee00-0000-4000-8000-000000000103",
+      "world_id": "c0ffee00-0000-4000-8000-000000000001",
+      "name": "East Exit",
+      "entity_type": "exit",
+      "position": [9.5, 0.0, 0.625],
+      "bounding_box": { "min": [9.0, 0.0, 0.125], "max": [10.0, 2.0, 1.125] },
+      "source": "user",
+      "is_obstacle": false
+    },
+    {
+      "id": "c0ffee00-0000-4000-8000-000000000104",
+      "world_id": "c0ffee00-0000-4000-8000-000000000001",
+      "name": "Wall South",
+      "entity_type": "wall",
+      "position": [3.0, 0.0, -0.55],
+      "bounding_box": { "min": [-6.0, 0.0, -0.8], "max": [12.0, 3.0, -0.3] },
+      "source": "user",
+      "is_obstacle": true
+    },
+    {
+      "id": "c0ffee00-0000-4000-8000-000000000105",
+      "world_id": "c0ffee00-0000-4000-8000-000000000001",
+      "name": "Wall North",
+      "entity_type": "wall",
+      "position": [3.0, 0.0, 1.675],
+      "bounding_box": { "min": [-6.0, 0.0, 1.425], "max": [12.0, 3.0, 1.925] },
+      "source": "user",
+      "is_obstacle": true
+    },
+    {
+      "id": "c0ffee00-0000-4000-8000-000000000106",
+      "world_id": "c0ffee00-0000-4000-8000-000000000001",
+      "name": "Wall West End",
+      "entity_type": "wall",
+      "position": [-6.25, 0.0, 0.5625],
+      "bounding_box": { "min": [-6.5, 0.0, -0.8], "max": [-6.0, 3.0, 1.925] },
+      "source": "user",
+      "is_obstacle": true
+    },
+    {
+      "id": "c0ffee00-0000-4000-8000-000000000107",
+      "world_id": "c0ffee00-0000-4000-8000-000000000001",
+      "name": "Wall East End",
+      "entity_type": "wall",
+      "position": [12.25, 0.0, 0.5625],
+      "bounding_box": { "min": [12.0, 0.0, -0.8], "max": [12.5, 3.0, 1.925] },
+      "source": "user",
+      "is_obstacle": true
+    }
+  ],
+  "zones": [
+    {
+      "id": "c0ffee00-0000-4000-8000-000000000201",
+      "world_id": "c0ffee00-0000-4000-8000-000000000001",
+      "name": "West Barrier",
+      "kind": "restricted",
+      "footprint": [[-2.5, -0.55], [-0.5, -0.55], [-0.5, 1.675], [-2.5, 1.675]],
+      "y_min": 0.0,
+      "y_max": 3.0,
+      "source": "user"
+    }
+  ],
+  "expected": {
+    "baseline": { "nearest_exit": "West Exit", "route_m": 3.0, "reachable_exits": 2 },
+    "disable West Exit": { "nearest_exit": "East Exit", "route_m": 8.0, "reachable_exits": 1 },
+    "disable both exits": { "route_m": null, "reachable_exits": 0, "newly_unreachable": true },
+    "block West Barrier": { "nearest_exit": "East Exit", "route_m": 8.0, "reachable_exits": 1, "note": "the corridor is closed by end walls and the barrier spans its inside from wall to wall, so the west exit has no way round. (A barrier in an open corridor can be walked round through the grid's 1 m margin, which is why the end walls exist.)" },
+    "move Machine M by +4 m in x": { "nearest_exit": "East Exit", "route_m": 4.0, "reachable_exits": 2, "note": "faces at x = 4 and 5: east gap 9 - 5 = 4.0, west gap 4 - (-3) = 7.0" }
+  }
+}

@@ -1,0 +1,64 @@
+# Local development services. API and web run on the host (see DEVELOPMENT.md).
+# Credentials below are throwaway local values, not secrets.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: worldos
+      POSTGRES_PASSWORD: worldos
+      POSTGRES_DB: worldos
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U worldos"]
+      interval: 5s
+      retries: 10
+
+  # Optional S3-compatible storage so upload/presign flows can be developed without AWS.
+  # Start with: docker compose -f infrastructure/docker/compose.yml --profile storage up
+  minio:
+    profiles: ["storage"]
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: worldos-local
+      MINIO_ROOT_PASSWORD: worldos-local-secret
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: [miniodata:/data]
+
+  # Whole app in containers with SQLite storage (no database service needed):
+  #   docker compose -f infrastructure/docker/compose.yml --profile app up --build
+  # Web on http://localhost:8080. Dev auth is used, so this is for local use only (the API
+  # refuses auth_mode=dev unless env=local). NOT BUILT or run on the machine this repo was
+  # developed on (Docker unavailable); treat it as untested.
+  api:
+    profiles: ["app"]
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    environment:
+      WORLDOS_ENV: local
+      WORLDOS_AUTH_MODE: dev
+      WORLDOS_STORAGE_BACKEND: sqlite
+      WORLDOS_SQLITE_PATH: /data/worldos.db
+      WORLDOS_CORS_ORIGINS: '["http://localhost:8080"]'
+      # Optional AI: point at any OpenAI-compatible server and set the model name.
+      WORLDOS_LLM_PROVIDER: ${WORLDOS_LLM_PROVIDER:-none}
+      WORLDOS_LLM_BASE_URL: ${WORLDOS_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      WORLDOS_LLM_MODEL: ${WORLDOS_LLM_MODEL:-}
+      # Add WORLDOS_LLM_API_KEY here (from your shell or an env file) only if the server needs one.
+    volumes: [apidata:/data]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  web:
+    profiles: ["app"]
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/web.Dockerfile
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [api]
+
+volumes:
+  dbdata:
+  miniodata:
+  apidata:

@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "footprint": {
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+      },
+      "minItems": 3,
+      "title": "Footprint",
+      "type": "array"
+    },
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "default": "custom",
+      "enum": [
+        "work_area",
+        "restricted",
+        "walkway",
+        "exit_zone",
+        "custom"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "default": {},
+      "title": "Metadata",
+      "type": "object"
+    },
+    "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "source": {
+      "default": "user",
+      "enum": [
+        "gltf_node",
+        "rule",
+        "vision",
+        "user",
+        "import"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "world_id": {
+      "format": "uuid",
+      "title": "World Id",
+      "type": "string"
+    },
+    "y_max": {
+      "default": 3.0,
+      "title": "Y Max",
+      "type": "number"
+    },
+    "y_min": {
+      "default": 0.0,
+      "title": "Y Min",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "world_id",
+    "name",
+    "footprint"
+  ],
+  "title": "Zone",
+  "type": "object"
+}

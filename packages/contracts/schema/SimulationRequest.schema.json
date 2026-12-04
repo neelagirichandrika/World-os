@@ -1,0 +1,177 @@
+{
+  "$defs": {
+    "BlockZone": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "block_zone",
+          "title": "Kind",
+          "type": "string"
+        },
+        "zone": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "zone"
+      ],
+      "title": "BlockZone",
+      "type": "object"
+    },
+    "DisableExit": {
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/Ref"
+        },
+        "kind": {
+          "const": "disable_exit",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "entity"
+      ],
+      "title": "DisableExit",
+      "type": "object"
+    },
+    "MoveEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/Ref"
+        },
+        "kind": {
+          "const": "move_entity",
+          "title": "Kind",
+          "type": "string"
+        },
+        "new_position": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "New Position",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "entity",
+        "new_position"
+      ],
+      "title": "MoveEntity",
+      "type": "object"
+    },
+    "Ref": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "entity_id",
+            "entity_name",
+            "entity_type",
+            "zone_id",
+            "zone_name"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "Ref",
+      "type": "object"
+    },
+    "RemoveEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/Ref"
+        },
+        "kind": {
+          "const": "remove_entity",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "entity"
+      ],
+      "title": "RemoveEntity",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Body of POST /worlds/{id}/simulations.",
+  "properties": {
+    "agent_radius_m": {
+      "default": 0.4,
+      "exclusiveMinimum": 0,
+      "maximum": 5,
+      "title": "Agent Radius M",
+      "type": "number"
+    },
+    "grid_cell_m": {
+      "default": 0.25,
+      "maximum": 2,
+      "minimum": 0.05,
+      "title": "Grid Cell M",
+      "type": "number"
+    },
+    "modifications": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "block_zone": "#/$defs/BlockZone",
+            "disable_exit": "#/$defs/DisableExit",
+            "move_entity": "#/$defs/MoveEntity",
+            "remove_entity": "#/$defs/RemoveEntity"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/RemoveEntity"
+          },
+          {
+            "$ref": "#/$defs/MoveEntity"
+          },
+          {
+            "$ref": "#/$defs/BlockZone"
+          },
+          {
+            "$ref": "#/$defs/DisableExit"
+          }
+        ]
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Modifications",
+      "type": "array"
+    },
+    "seed": {
+      "default": 0,
+      "title": "Seed",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "modifications"
+  ],
+  "title": "SimulationRequest",
+  "type": "object"
+}

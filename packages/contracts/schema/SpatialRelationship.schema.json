@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "Why a relationship exists. Always produced by deterministic computation.",
+      "properties": {
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        },
+        "method": {
+          "enum": [
+            "footprint_distance",
+            "centroid_distance",
+            "aabb_overlap",
+            "polygon_contains",
+            "route_clearance"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "threshold_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Threshold M"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "distance": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Distance"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "relationship_type": {
+      "enum": [
+        "near",
+        "inside",
+        "adjacent_to",
+        "on_top_of",
+        "intersects",
+        "blocks"
+      ],
+      "title": "Relationship Type",
+      "type": "string"
+    },
+    "source_entity": {
+      "format": "uuid",
+      "title": "Source Entity",
+      "type": "string"
+    },
+    "target_entity": {
+      "format": "uuid",
+      "title": "Target Entity",
+      "type": "string"
+    },
+    "target_kind": {
+      "default": "entity",
+      "enum": [
+        "entity",
+        "zone"
+      ],
+      "title": "Target Kind",
+      "type": "string"
+    },
+    "world_version": {
+      "minimum": 1,
+      "title": "World Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "source_entity",
+    "target_entity",
+    "relationship_type",
+    "evidence",
+    "world_version"
+  ],
+  "title": "SpatialRelationship",
+  "type": "object"
+}

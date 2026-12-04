@@ -1,0 +1,482 @@
+{
+  "$defs": {
+    "BlockZone": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "block_zone",
+          "title": "Kind",
+          "type": "string"
+        },
+        "zone": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "zone"
+      ],
+      "title": "BlockZone",
+      "type": "object"
+    },
+    "DisableExit": {
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/Ref"
+        },
+        "kind": {
+          "const": "disable_exit",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "entity"
+      ],
+      "title": "DisableExit",
+      "type": "object"
+    },
+    "InitialConditions": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_radius_m": {
+          "default": 0.4,
+          "exclusiveMinimum": 0,
+          "maximum": 5,
+          "title": "Agent Radius M",
+          "type": "number"
+        },
+        "grid_cell_m": {
+          "default": 0.25,
+          "maximum": 2,
+          "minimum": 0.05,
+          "title": "Grid Cell M",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "snapshot_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Hash",
+          "type": "string"
+        },
+        "world_version": {
+          "minimum": 1,
+          "title": "World Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "world_version",
+        "snapshot_hash"
+      ],
+      "title": "InitialConditions",
+      "type": "object"
+    },
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Before"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subject"
+        },
+        "unit": {
+          "default": "m",
+          "enum": [
+            "m",
+            "count",
+            "ratio"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "before",
+        "after"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "MoveEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/Ref"
+        },
+        "kind": {
+          "const": "move_entity",
+          "title": "Kind",
+          "type": "string"
+        },
+        "new_position": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "New Position",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "entity",
+        "new_position"
+      ],
+      "title": "MoveEntity",
+      "type": "object"
+    },
+    "Ref": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "entity_id",
+            "entity_name",
+            "entity_type",
+            "zone_id",
+            "zone_name"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "Ref",
+      "type": "object"
+    },
+    "RemoveEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/Ref"
+        },
+        "kind": {
+          "const": "remove_entity",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "entity"
+      ],
+      "title": "RemoveEntity",
+      "type": "object"
+    },
+    "RouteComparison": {
+      "additionalProperties": false,
+      "description": "Nearest-exit route of one object before and after the scenario, for drawing.\n\nRoutes are waypoints `[x, 0, z]` in meters; the length is in the matching `Metric`. `None`\nmeans no route exists (or, for the exit fields, no exit could be reached).",
+      "properties": {
+        "after_exit_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After Exit Id"
+        },
+        "after_exit_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After Exit Name"
+        },
+        "after_route": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After Route"
+        },
+        "before_exit_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before Exit Id"
+        },
+        "before_exit_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before Exit Name"
+        },
+        "before_route": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before Route"
+        },
+        "subject_id": {
+          "format": "uuid",
+          "title": "Subject Id",
+          "type": "string"
+        },
+        "subject_name": {
+          "title": "Subject Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject_id",
+        "subject_name"
+      ],
+      "title": "RouteComparison",
+      "type": "object"
+    },
+    "SimulationResults": {
+      "additionalProperties": false,
+      "properties": {
+        "affected_entities": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Affected Entities",
+          "type": "array"
+        },
+        "engine_versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Engine Versions",
+          "type": "object"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/Metric"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "newly_unreachable": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Newly Unreachable",
+          "type": "array"
+        },
+        "results_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Results Hash",
+          "type": "string"
+        },
+        "routes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RouteComparison"
+          },
+          "title": "Routes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "metrics",
+        "engine_versions",
+        "results_hash"
+      ],
+      "title": "SimulationResults",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "initial_conditions": {
+      "$ref": "#/$defs/InitialConditions"
+    },
+    "modifications": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "block_zone": "#/$defs/BlockZone",
+            "disable_exit": "#/$defs/DisableExit",
+            "move_entity": "#/$defs/MoveEntity",
+            "remove_entity": "#/$defs/RemoveEntity"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/RemoveEntity"
+          },
+          {
+            "$ref": "#/$defs/MoveEntity"
+          },
+          {
+            "$ref": "#/$defs/BlockZone"
+          },
+          {
+            "$ref": "#/$defs/DisableExit"
+          }
+        ]
+      },
+      "title": "Modifications",
+      "type": "array"
+    },
+    "results": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SimulationResults"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "scenario_id": {
+      "format": "uuid",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "status": {
+      "default": "completed",
+      "enum": [
+        "completed",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "world_id": {
+      "format": "uuid",
+      "title": "World Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "world_id",
+    "initial_conditions",
+    "modifications",
+    "assumptions",
+    "created_at"
+  ],
+  "title": "Simulation",
+  "type": "object"
+}

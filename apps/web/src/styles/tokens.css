@@ -1,0 +1,57 @@
+/* Design tokens: a printed field journal. Cream paper, ink, hot pink and forest green, with
+   risograph-style offset shadows. Token names are shared with components; change values here. */
+:root {
+  /* Paper */
+  --bg-0: #ece2cf; /* page */
+  --bg-1: #f3ebdc; /* sidebars, quiet surfaces */
+  --bg-2: #f8f2e6; /* cards */
+  --bg-3: #e9dfcb; /* hover, wells */
+  --bg-4: #dccdb0; /* tracks, pressed */
+  --kraft: #dbc9a6; /* folder tab */
+  --blush: #f1c9cf; /* folder tab, soft pink */
+  --line: rgba(43, 34, 26, 0.13);
+  --line-strong: rgba(43, 34, 26, 0.32);
+  --ink-line: #2b221a;
+
+  /* Ink */
+  --text: #241c15;
+  --text-dim: #5c5044;
+  --text-faint: #675a4d;
+
+  /* Accents. --accent is for fills and large type; --accent-ink is the readable pink for text. */
+  --accent: #ec4f97;
+  --accent-strong: #9e1c5b;
+  --accent-ink: #9e1c5b;
+  --accent-2: #3f6b47; /* forest green */
+  --accent-soft: rgba(236, 79, 151, 0.16);
+  --accent-2-soft: rgba(63, 107, 71, 0.14);
+  --ok: #3f6b47;
+  --warn: #a8741a;
+  --err: #a01d41;
+  --ok-soft: rgba(63, 107, 71, 0.14);
+  --warn-soft: rgba(217, 164, 65, 0.2);
+  --err-soft: rgba(236, 79, 151, 0.16);
+
+  /* Surfaces over the 3D view */
+  --glass: rgba(248, 242, 230, 0.985);
+  --glass-line: var(--ink-line);
+  --shadow: 0 1px 0 rgba(43, 34, 26, 0.08), 0 14px 30px -12px rgba(77, 56, 30, 0.35);
+  --offset: 3px 3px 0 var(--ink-line); /* sticker / riso offset */
+
+  --radius-s: 8px;
+  --radius: 12px;
+  --radius-l: 18px;
+
+  --font: "IBM Plex Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
+  --display: "Archivo Black", "Arial Black", Impact, sans-serif;
+  --script: "Shrikhand", "Cooper Black", Georgia, serif;
+
+  /* Printed paper: fine grain and a dotted grid, both as data URIs (no network). */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .14  0 0 0 0 .08  0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --dots: radial-gradient(rgba(43, 34, 26, 0.1) 0.9px, transparent 1.1px);
+
+  --topbar: 66px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}

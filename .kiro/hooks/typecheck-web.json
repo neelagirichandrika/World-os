@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Format and type-check web",
+      "trigger": "PostFileSave",
+      "description": "After saving web TypeScript, run the web formatter and type checker and fix errors.",
+      "matcher": "apps[\\\\/]web[\\\\/]src[\\\\/].*\\.tsx?$",
+      "action": {
+        "type": "agent",
+        "prompt": "A web TypeScript file was saved. Run `npm --prefix apps/web run format` and `npm --prefix apps/web run typecheck`. Fix any type errors in the files you changed. Do not edit apps/web/src/api/generated."
+      }
+    }
+  ]
+}

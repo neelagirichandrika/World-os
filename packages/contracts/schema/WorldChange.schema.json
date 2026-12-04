@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "description": "One entry of a world's history (GET /worlds/{id}/versions), newest first.\n\n`world_version` is the world's version after the change. A rename does not change the\nversion, so two entries can share one. This is a log; restoring an old version is not built.",
+  "properties": {
+    "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+    },
+    "change": {
+      "enum": [
+        "created",
+        "entity_added",
+        "zone_added",
+        "assets_imported",
+        "renamed",
+        "simulated"
+      ],
+      "title": "Change",
+      "type": "string"
+    },
+    "detail": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Detail"
+    },
+    "user_sub": {
+      "pattern": "^[A-Za-z0-9_.:@-]{1,128}$",
+      "title": "User Sub",
+      "type": "string"
+    },
+    "world_version": {
+      "minimum": 1,
+      "title": "World Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "world_version",
+    "change",
+    "user_sub",
+    "at"
+  ],
+  "title": "WorldChange",
+  "type": "object"
+}

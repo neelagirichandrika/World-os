@@ -1,0 +1,27 @@
+[project]
+name = "worldos-api"
+version = "0.1.0"
+description = "FastAPI service: HTTP, auth, persistence, orchestration. Contains no spatial or AI logic."
+requires-python = ">=3.11"
+dependencies = [
+  "worldos-contracts",
+  "worldos-spatial",
+  "worldos-loader",
+  "worldos-ai",
+  "worldos-sim",
+  "fastapi>=0.111",
+  "uvicorn[standard]>=0.30",
+  "pydantic-settings>=2.3",
+  "sqlalchemy>=2.0",
+  "psycopg[binary]>=3.2",
+  "alembic>=1.13",
+  "boto3>=1.34",
+  "pyjwt[crypto]>=2.8",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["worldos_api*"]

@@ -1,0 +1,11 @@
+{
+  "Rules": [
+    {
+      "ID": "expire-quarantine",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "quarantine/" },
+      "Expiration": { "Days": 1 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+    }
+  ]
+}

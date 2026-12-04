@@ -1,0 +1,26 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SignQuarantineUploads",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject"],
+      "Resource": "arn:aws:s3:::<BUCKET_NAME>/quarantine/*"
+    },
+    {
+      "Sid": "ReadValidatedAssetsAndSnapshots",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject"],
+      "Resource": [
+        "arn:aws:s3:::<BUCKET_NAME>/worlds/*",
+        "arn:aws:s3:::<BUCKET_NAME>/snapshots/*"
+      ]
+    },
+    {
+      "Sid": "WriteSnapshots",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject"],
+      "Resource": "arn:aws:s3:::<BUCKET_NAME>/snapshots/*"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[project]
+name = "worldos-spatial"
+version = "0.1.0"
+description = "Deterministic spatial computation over an in-memory world snapshot. No I/O, no AI."
+requires-python = ">=3.11"
+dependencies = ["worldos-contracts", "shapely>=2.0", "numpy>=1.26"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["worldos_spatial*"]

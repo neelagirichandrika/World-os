@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "explain": {
+      "default": false,
+      "title": "Explain",
+      "type": "boolean"
+    },
+    "question": {
+      "maxLength": 1000,
+      "minLength": 3,
+      "title": "Question",
+      "type": "string"
+    }
+  },
+  "required": [
+    "question"
+  ],
+  "title": "AiQueryRequest",
+  "type": "object"
+}

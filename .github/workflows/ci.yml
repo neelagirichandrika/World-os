@@ -1,0 +1,75 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run python -m worldos_contracts.export_schema --check
+      - run: uv run pytest
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - run: npm run scan:bundle
+
+  # Browser suite against a real backend (in-memory store, dev auth, no language model, so the
+  # AI step checks the "not configured" path). Uses the Chrome preinstalled on GitHub's Ubuntu
+  # runners with SwiftShader for WebGL. This job was written without access to GitHub Actions and
+  # has not been run there yet; the same suite passes locally (DEVELOPMENT.md).
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [python, web]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: uv sync
+      - run: npm install
+        working-directory: apps/web
+      - name: Build web with test hooks (never shipped)
+        run: npm run build
+        working-directory: apps/web
+        env: { VITE_EXPOSE_TEST_HOOKS: "true" }
+      - name: Start API
+        run: |
+          WORLDOS_ENV=local WORLDOS_AUTH_MODE=dev WORLDOS_STORAGE_BACKEND=memory \
+            nohup uv run uvicorn worldos_api.main:app --host 127.0.0.1 --port 8000 \
+            --app-dir apps/api > api.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:8000/api/v1/health && break; sleep 1; done
+      - name: Start web preview
+        working-directory: apps/web
+        run: |
+          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+      - name: Browser suite
+        working-directory: apps/web
+        env: { E2E_BROWSER: chrome }
+        run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-output
+          path: |
+            apps/web/e2e/out/
+            api.log
+            apps/web/preview.log

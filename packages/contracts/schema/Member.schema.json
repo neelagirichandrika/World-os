@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "description": "One user's access to a world. The owner is listed with role \"owner\".",
+  "properties": {
+    "role": {
+      "enum": [
+        "owner",
+        "editor",
+        "viewer"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "user_sub": {
+      "pattern": "^[A-Za-z0-9_.:@-]{1,128}$",
+      "title": "User Sub",
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_sub",
+    "role"
+  ],
+  "title": "Member",
+  "type": "object"
+}

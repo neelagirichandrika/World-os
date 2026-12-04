@@ -1,0 +1,17 @@
+{
+  "additionalProperties": false,
+  "description": "Body of PATCH /worlds/{id}. Only the name can be changed.",
+  "properties": {
+    "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "title": "WorldUpdate",
+  "type": "object"
+}

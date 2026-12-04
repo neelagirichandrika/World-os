@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep contract schema in sync",
+      "trigger": "PostFileSave",
+      "description": "When contract models change, regenerate JSON Schema and verify the fixture and docs still agree.",
+      "matcher": "packages[\\\\/]contracts[\\\\/]worldos_contracts[\\\\/].*\\.py$",
+      "action": {
+        "type": "agent",
+        "prompt": "A contract model changed. Run `uv run python -m worldos_contracts.export_schema`, then `uv run pytest packages/contracts tests/contract`. Update docs/DATA_CONTRACTS.md, docs/API_CONTRACT.md and tests/fixtures/factory/world.json if they no longer match. Tell the user that apps/web needs `npm run gen:types`. If uv or Python is not installed, say so."
+      }
+    }
+  ]
+}

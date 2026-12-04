@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Format Python on save",
+      "trigger": "PostFileSave",
+      "description": "Runs ruff format and safe lint fixes on Python files.",
+      "matcher": "\\.py$",
+      "action": {
+        "type": "command",
+        "command": "uv run ruff format packages apps/api tests && uv run ruff check --fix packages apps/api tests",
+        "timeout": 60
+      }
+    }
+  ]
+}

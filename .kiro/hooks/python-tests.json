@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run Python tests for changed package",
+      "trigger": "PostFileSave",
+      "description": "After saving engine or API code, run the matching unit tests.",
+      "matcher": "(packages|apps[\\\\/]api)[\\\\/].*\\.py$",
+      "action": {
+        "type": "agent",
+        "prompt": "A Python source file was saved. Run `uv run pytest` for the package or app that contains it (for example `uv run pytest packages/spatial-engine`), plus `uv run mypy` on that package. If tests fail because of your change, fix them. If uv or Python is not installed, say so instead of claiming the tests passed."
+      }
+    }
+  ]
+}

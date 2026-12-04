@@ -1,0 +1,19 @@
+{
+  "additionalProperties": false,
+  "description": "Body of PUT /worlds/{id}/members/{user_sub}. Ownership cannot be granted.",
+  "properties": {
+    "role": {
+      "enum": [
+        "editor",
+        "viewer"
+      ],
+      "title": "Role",
+      "type": "string"
+    }
+  },
+  "required": [
+    "role"
+  ],
+  "title": "MemberUpdate",
+  "type": "object"
+}

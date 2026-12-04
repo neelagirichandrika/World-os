@@ -1,0 +1,11 @@
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": ["<WEB_ORIGIN, e.g. https://d111111abcdef8.cloudfront.net>"],
+      "AllowedMethods": ["POST", "GET"],
+      "AllowedHeaders": ["*"],
+      "ExposeHeaders": ["ETag"],
+      "MaxAgeSeconds": 300
+    }
+  ]
+}

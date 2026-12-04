@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "CoordinateSystem": {
+      "additionalProperties": false,
+      "properties": {
+        "handedness": {
+          "const": "right",
+          "default": "right",
+          "title": "Handedness",
+          "type": "string"
+        },
+        "unit": {
+          "const": "meter",
+          "default": "meter",
+          "title": "Unit",
+          "type": "string"
+        },
+        "unit_scale_applied": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "title": "Unit Scale Applied",
+          "type": "number"
+        },
+        "up_axis": {
+          "const": "y",
+          "default": "y",
+          "title": "Up Axis",
+          "type": "string"
+        }
+      },
+      "title": "CoordinateSystem",
+      "type": "object"
+    },
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "coordinate_system": {
+      "$ref": "#/$defs/CoordinateSystem",
+      "default": {
+        "handedness": "right",
+        "unit": "meter",
+        "unit_scale_applied": 1.0,
+        "up_axis": "y"
+      }
+    },
+    "metadata": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "default": {},
+      "title": "Metadata",
+      "type": "object"
+    },
+    "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "title": "WorldCreate",
+  "type": "object"
+}

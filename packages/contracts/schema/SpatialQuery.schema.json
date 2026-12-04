@@ -1,0 +1,377 @@
+{
+  "$defs": {
+    "DistanceTo": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "distance_to",
+          "title": "Kind",
+          "type": "string"
+        },
+        "measure": {
+          "default": "footprint",
+          "enum": [
+            "footprint",
+            "centroid"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "of": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "of"
+      ],
+      "title": "DistanceTo",
+      "type": "object"
+    },
+    "Exclude": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "exclude",
+          "title": "Kind",
+          "type": "string"
+        },
+        "refs": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "refs"
+      ],
+      "title": "Exclude",
+      "type": "object"
+    },
+    "InsideZone": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "inside_zone",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mode": {
+          "default": "overlaps",
+          "enum": [
+            "fully_inside",
+            "overlaps",
+            "centroid_inside"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "zone": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "zone"
+      ],
+      "title": "InsideZone",
+      "type": "object"
+    },
+    "IntersectsWith": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "intersects_with",
+          "title": "Kind",
+          "type": "string"
+        },
+        "of": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "of"
+      ],
+      "title": "IntersectsWith",
+      "type": "object"
+    },
+    "NearestTo": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "nearest_to",
+          "title": "Kind",
+          "type": "string"
+        },
+        "measure": {
+          "default": "footprint",
+          "enum": [
+            "footprint",
+            "centroid"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "of": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "of"
+      ],
+      "title": "NearestTo",
+      "type": "object"
+    },
+    "QueryFilters": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_types": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]{1,39}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity Types"
+        },
+        "max_results": {
+          "default": 50,
+          "maximum": 200,
+          "minimum": 1,
+          "title": "Max Results",
+          "type": "integer"
+        },
+        "min_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Confidence"
+        },
+        "name_contains": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name Contains"
+        }
+      },
+      "title": "QueryFilters",
+      "type": "object"
+    },
+    "Ref": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "entity_id",
+            "entity_name",
+            "entity_type",
+            "zone_id",
+            "zone_name"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "Ref",
+      "type": "object"
+    },
+    "RouteBetween": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_radius_m": {
+          "default": 0.4,
+          "exclusiveMinimum": 0,
+          "maximum": 5,
+          "title": "Agent Radius M",
+          "type": "number"
+        },
+        "avoid": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "maxItems": 10,
+          "title": "Avoid",
+          "type": "array"
+        },
+        "destination": {
+          "$ref": "#/$defs/Ref"
+        },
+        "kind": {
+          "const": "route_between",
+          "title": "Kind",
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "origin",
+        "destination"
+      ],
+      "title": "RouteBetween",
+      "type": "object"
+    },
+    "WithinDistance": {
+      "additionalProperties": false,
+      "properties": {
+        "distance_m": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "title": "Distance M",
+          "type": "number"
+        },
+        "kind": {
+          "const": "within_distance",
+          "title": "Kind",
+          "type": "string"
+        },
+        "measure": {
+          "default": "footprint",
+          "enum": [
+            "footprint",
+            "centroid"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "of": {
+          "$ref": "#/$defs/Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "of",
+        "distance_m"
+      ],
+      "title": "WithinDistance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "filters": {
+      "$ref": "#/$defs/QueryFilters",
+      "default": {
+        "entity_types": null,
+        "max_results": 50,
+        "min_confidence": null,
+        "name_contains": null
+      }
+    },
+    "query_type": {
+      "enum": [
+        "find_within_distance",
+        "find_nearest",
+        "objects_in_zone",
+        "route",
+        "obstacles_on_route",
+        "intersections",
+        "distance"
+      ],
+      "title": "Query Type",
+      "type": "string"
+    },
+    "spatial_constraints": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "distance_to": "#/$defs/DistanceTo",
+            "exclude": "#/$defs/Exclude",
+            "inside_zone": "#/$defs/InsideZone",
+            "intersects_with": "#/$defs/IntersectsWith",
+            "nearest_to": "#/$defs/NearestTo",
+            "route_between": "#/$defs/RouteBetween",
+            "within_distance": "#/$defs/WithinDistance"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/WithinDistance"
+          },
+          {
+            "$ref": "#/$defs/NearestTo"
+          },
+          {
+            "$ref": "#/$defs/InsideZone"
+          },
+          {
+            "$ref": "#/$defs/Exclude"
+          },
+          {
+            "$ref": "#/$defs/RouteBetween"
+          },
+          {
+            "$ref": "#/$defs/DistanceTo"
+          },
+          {
+            "$ref": "#/$defs/IntersectsWith"
+          }
+        ]
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Spatial Constraints",
+      "type": "array"
+    },
+    "target_entity": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ref"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "query_type",
+    "spatial_constraints"
+  ],
+  "title": "SpatialQuery",
+  "type": "object"
+}
