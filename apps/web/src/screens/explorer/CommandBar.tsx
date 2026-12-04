@@ -1,7 +1,7 @@
 import { ArrowUp, CircleSlash, Sparkles, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAiRunner, useFeatures } from "../../api/hooks";
+import { useAccess, useAiRunner, useFeatures } from "../../api/hooks";
 import type { SpatialEntity, SpatialQuery, World, Zone } from "../../api/types";
 import { statusLabel, statusTone } from "../../lib/ai";
 import { fmtMeters, fmtNum, fmtTime, shortId } from "../../lib/format";
@@ -23,6 +23,7 @@ export function CommandBar({ world, entities, zones, runQuery }: Props) {
   const navigate = useNavigate();
   const askAi = useAiRunner(world, entities, zones);
   const { features, aiState } = useFeatures();
+  const { publicDemo } = useAccess();
   const selectedId = useUi((s) => s.selectedEntityId);
   const selected = useMemo(
     () => entities.find((e) => e.id === selectedId) ?? null,
@@ -80,17 +81,23 @@ export function CommandBar({ world, entities, zones, runQuery }: Props) {
           onChange={(e) => setText(e.target.value)}
           maxLength={1000}
         />
-        {!features.aiQuery && (
-          <Badge
-            tone="warn"
-            title={
-              aiState === "missing"
-                ? "POST /worlds/{id}/ai-query is not available on this backend"
-                : "No language model is configured on the server (see DEVELOPMENT.md)"
-            }
-          >
-            {aiState === "missing" ? "AI offline" : "AI not configured"}
+        {publicDemo ? (
+          <Badge tone="warn" title="AI questions are not available in the public demo">
+            AI off in demo
           </Badge>
+        ) : (
+          !features.aiQuery && (
+            <Badge
+              tone="warn"
+              title={
+                aiState === "missing"
+                  ? "POST /worlds/{id}/ai-query is not available on this backend"
+                  : "No language model is configured on the server (see DEVELOPMENT.md)"
+              }
+            >
+              {aiState === "missing" ? "AI offline" : "AI not configured"}
+            </Badge>
+          )
         )}
         <button
           type="submit"
@@ -165,7 +172,14 @@ export function ResultsCard({ entities }: { entities: SpatialEntity[] }) {
 
       {run.status === "unavailable" && (
         <div style={{ padding: 12 }} data-testid="unavailable">
-          {run.source === "ai" && run.error?.code === "llm_not_configured" ? (
+          {run.source === "ai" && run.error?.code === "public_demo" ? (
+            <div className="notice info" role="status" data-testid="ai-public-demo">
+              <div>
+                <div className="title">Read-only public demo</div>
+                <div>{run.error.message}</div>
+              </div>
+            </div>
+          ) : run.source === "ai" && run.error?.code === "llm_not_configured" ? (
             <div className="notice warn" role="status">
               <div>
                 <div className="title">No language model is configured</div>

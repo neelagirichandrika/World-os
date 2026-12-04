@@ -1,0 +1,624 @@
+{
+  "synthetic": true,
+  "description": "SYNTHETIC DEMONSTRATION DATA. Invented factory, 40 m x 30 m, meters, Y-up, right-handed. Not a real site.",
+  "world": {
+    "id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+    "name": "Synthetic Factory (demo)",
+    "status": "ready",
+    "version": 1,
+    "assets": [],
+    "coordinate_system": {
+      "up_axis": "y",
+      "handedness": "right",
+      "unit": "meter",
+      "unit_scale_applied": 1.0
+    },
+    "capabilities": {
+      "render": false,
+      "metric_scale": true,
+      "entities": true,
+      "collision": true,
+      "semantics": "full"
+    },
+    "metadata": {
+      "synthetic": true
+    },
+    "created_at": "2025-01-01T00:00:00Z"
+  },
+  "entities": [
+    {
+      "id": "1566e9b0-7e0a-5ddb-bbb6-2faf8209c72c",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Factory Entrance",
+      "entity_type": "entrance",
+      "position": [
+        20.5,
+        1.25,
+        29.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          19,
+          0,
+          29.6
+        ],
+        "max": [
+          22,
+          2.5,
+          30
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": false,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "b32989e4-31eb-5c4f-a397-7e85ee880d64",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Emergency Exit",
+      "entity_type": "exit",
+      "position": [
+        0.2,
+        1.1,
+        14.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          0,
+          0,
+          13
+        ],
+        "max": [
+          0.4,
+          2.2,
+          15
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": false,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "ed6d9dcb-6908-561f-8620-91d05a86da41",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Machine A",
+      "entity_type": "machine",
+      "position": [
+        4.5,
+        1.1,
+        13.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          3,
+          0,
+          11
+        ],
+        "max": [
+          6,
+          2.2,
+          15
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": true,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "73069301-f40f-5647-b70c-e5dc84df8321",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Machine B",
+      "entity_type": "machine",
+      "position": [
+        5.5,
+        1.1,
+        20.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          4,
+          0,
+          19
+        ],
+        "max": [
+          7,
+          2.2,
+          22
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": true,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "dc22525e-844a-5f3d-a2b5-40dc4ac85c51",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Machine C",
+      "entity_type": "machine",
+      "position": [
+        30.0,
+        1.25,
+        12.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          28,
+          0,
+          10
+        ],
+        "max": [
+          32,
+          2.5,
+          14
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": true,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "6e01f057-59a5-5678-88b4-d5441971a568",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Conveyor Belt",
+      "entity_type": "conveyor",
+      "position": [
+        18.0,
+        0.45,
+        17.6
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          10,
+          0,
+          17
+        ],
+        "max": [
+          26,
+          0.9,
+          18.2
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": true,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "e186f4b7-3571-55bf-88c3-d3066da1c614",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Pallet Rack 1",
+      "entity_type": "storage_rack",
+      "position": [
+        32.0,
+        1.5,
+        23.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          31,
+          0,
+          22
+        ],
+        "max": [
+          33,
+          3,
+          24
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": true,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "8a02e773-34dd-5bec-aac3-646fce957c80",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Pallet Rack 2",
+      "entity_type": "storage_rack",
+      "position": [
+        35.0,
+        1.5,
+        26.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          34,
+          0,
+          25
+        ],
+        "max": [
+          36,
+          3,
+          27
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": true,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "5a0b1169-d061-5db8-b532-8ac8d363b1fb",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Staging Cart",
+      "entity_type": "cart",
+      "position": [
+        30.0,
+        0.5,
+        22.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          29,
+          0,
+          21
+        ],
+        "max": [
+          31,
+          1,
+          23
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": true,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "09d89502-5227-5c9f-92d6-228444cc283f",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Hazmat Cabinet",
+      "entity_type": "cabinet",
+      "position": [
+        27.75,
+        0.9,
+        7.75
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": {
+        "min": [
+          27,
+          0,
+          7
+        ],
+        "max": [
+          28.5,
+          1.8,
+          8.5
+        ],
+        "frame": "world"
+      },
+      "footprint": null,
+      "confidence": 1.0,
+      "source": "import",
+      "is_obstacle": true,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "bfcef3f3-59f1-5833-afd6-08804dbc42c7",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Unsurveyed Sensor",
+      "entity_type": "sensor",
+      "position": [
+        10,
+        2,
+        10
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounding_box": null,
+      "footprint": null,
+      "confidence": null,
+      "source": "import",
+      "is_obstacle": false,
+      "source_node": null,
+      "metadata": {
+        "synthetic": true,
+        "note": "position known, geometry unknown"
+      }
+    }
+  ],
+  "zones": [
+    {
+      "id": "d6669a00-417d-5492-8e74-532c9f50bc77",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Storage Zone",
+      "kind": "work_area",
+      "footprint": [
+        [
+          30,
+          20
+        ],
+        [
+          39,
+          20
+        ],
+        [
+          39,
+          29
+        ],
+        [
+          30,
+          29
+        ]
+      ],
+      "y_min": 0,
+      "y_max": 4,
+      "source": "import",
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "50febc87-b4c6-5780-9cb6-7138fb7bdd39",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Restricted Zone",
+      "kind": "restricted",
+      "footprint": [
+        [
+          26,
+          6
+        ],
+        [
+          34,
+          6
+        ],
+        [
+          34,
+          12
+        ],
+        [
+          26,
+          12
+        ]
+      ],
+      "y_min": 0,
+      "y_max": 4,
+      "source": "import",
+      "metadata": {
+        "synthetic": true
+      }
+    },
+    {
+      "id": "c5662691-7193-5413-b20f-b9b4d59ec8aa",
+      "world_id": "9c31d43d-3f13-5ac9-83a3-7abd69a653d9",
+      "name": "Main Pathway",
+      "kind": "walkway",
+      "footprint": [
+        [
+          1,
+          15
+        ],
+        [
+          39,
+          15
+        ],
+        [
+          39,
+          17
+        ],
+        [
+          1,
+          17
+        ]
+      ],
+      "y_min": 0,
+      "y_max": 3,
+      "source": "import",
+      "metadata": {
+        "synthetic": true
+      }
+    }
+  ],
+  "expected": {
+    "q1_machines_within_5m_of_emergency_exit": {
+      "radius_m": 5,
+      "result": [
+        {
+          "name": "Machine A",
+          "distance_m": 2.6
+        }
+      ]
+    },
+    "q2_machine_closest_to_entrance": {
+      "result": [
+        {
+          "name": "Machine B",
+          "distance_m": 14.204225
+        }
+      ]
+    },
+    "q3_objects_intersecting_restricted_zone": {
+      "overlaps": [
+        "Hazmat Cabinet",
+        "Machine C"
+      ],
+      "fully_inside": [
+        "Hazmat Cabinet"
+      ]
+    },
+    "q4_objects_inside_storage_zone": {
+      "fully_inside": [
+        "Pallet Rack 1",
+        "Pallet Rack 2"
+      ],
+      "overlaps": [
+        "Pallet Rack 1",
+        "Pallet Rack 2",
+        "Staging Cart"
+      ]
+    },
+    "q5_nearest_to_machine_a": {
+      "result": [
+        {
+          "name": "Emergency Exit",
+          "distance_m": 2.6
+        },
+        {
+          "name": "Machine B",
+          "distance_m": 4.0
+        },
+        {
+          "name": "Conveyor Belt",
+          "distance_m": 4.472136
+        }
+      ]
+    },
+    "relationships": {
+      "adjacent_to": [
+        [
+          "Pallet Rack 1",
+          "Staging Cart"
+        ]
+      ],
+      "near": [
+        [
+          "Emergency Exit",
+          "Machine A"
+        ],
+        [
+          "Machine C",
+          "Hazmat Cabinet"
+        ],
+        [
+          "Pallet Rack 1",
+          "Pallet Rack 2"
+        ]
+      ],
+      "inside": [
+        [
+          "Pallet Rack 1",
+          "Storage Zone"
+        ],
+        [
+          "Pallet Rack 2",
+          "Storage Zone"
+        ],
+        [
+          "Hazmat Cabinet",
+          "Restricted Zone"
+        ]
+      ]
+    },
+    "main_pathway_touching_only": [
+      "Conveyor Belt",
+      "Machine A"
+    ]
+  }
+}

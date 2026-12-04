@@ -22,6 +22,23 @@ Base path `/api/v1`. Interactive docs at `/api/v1/docs`, OpenAPI at `/api/v1/ope
 
 Storage: `WORLDOS_STORAGE_BACKEND=memory` (default, data disappears when the server stops) or `sqlite` (local file at `WORLDOS_SQLITE_PATH`, ADR 0002). PostgreSQL/PostGIS is specified, not implemented.
 
+## Public read-only demo (`WORLDOS_PUBLIC_DEMO=true`)
+Off by default and only allowed with `WORLDOS_AUTH_MODE=cognito` (startup fails otherwise). At startup the SYNTHETIC factory (`factory_demo.json`, fixed ids) is stored once, owned by the reserved account `system:public-demo`; `GET /health` then adds `public_demo: "enabled"` and `demo_world_id`.
+
+A request with **no `Authorization` header** acts as an anonymous visitor. A request with any `Authorization` header is verified as usual (bad or expired token: 401; unconfigured pool: 503) and never falls back to the visitor.
+
+| Visitor request | Result |
+|---|---|
+| `GET /worlds` | only the demo world |
+| `GET` the demo world, its entities, zones, members, versions, simulations | 200 |
+| `POST /worlds/{demo}/queries` | 200 |
+| `POST /worlds/{demo}/simulations` | 201 with results; **nothing is stored** (no simulation record, snapshot or history entry) |
+| `POST /worlds/{demo}/ai-query` | 403 (no model calls in the demo) |
+| create a world, add entities or zones, import, rename, delete, change or remove members | 403 `forbidden` |
+| any other world | 404 |
+
+Visitor queries and simulations share one budget of `WORLDOS_PUBLIC_DEMO_RATE_PER_MINUTE` (default 60) per API process; over it they get `429` with `Retry-After`. The budget is shared, not per address, because addresses behind a proxy can be forged. Registered users are not affected by it. Tests: `apps/api/tests/test_public_demo.py`, including a check that every write route in the OpenAPI document has a visitor test.
+
 ## Authentication and roles
 - **dev** (`WORLDOS_AUTH_MODE=dev`, allowed only with `WORLDOS_ENV=local`): requests act as `dev-user`; the header `X-Dev-User: alice` switches user. Local use only.
 - **cognito** (the default): every protected endpoint needs `Authorization: Bearer <access token>`. Set `WORLDOS_COGNITO_USER_POOL_ID` (for example `eu-west-1_AbC123`) and `WORLDOS_COGNITO_APP_CLIENT_ID`; no AWS credentials are needed. The token is checked against the pool's published keys: RS256 only, signature, issuer, expiry (30 s leeway), `token_use=access`, and `client_id`. Failures are `401 unauthenticated` with `WWW-Authenticate: Bearer`; missing pool settings are `503 auth_not_configured`; an unreachable key set is `503 auth_unavailable`. Tested with locally generated keys (`apps/api/tests/test_cognito_auth.py`); **not run against a real Cognito pool**. The web app has no login screen, so with cognito mode it cannot sign in yet.

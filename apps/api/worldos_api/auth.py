@@ -1,5 +1,8 @@
 """Authentication.
 
+Public demo (WORLDOS_PUBLIC_DEMO=true, cognito mode only): a request with no Authorization header
+acts as DEMO_VISITOR, a read-only anonymous user (see public_demo.py and services.py).
+
 Two modes (WORLDOS_AUTH_MODE):
 - `dev`: a fixed local user, optionally overridden by the `X-Dev-User` header so tests can check
   isolation between users. Refused outside env=local (see config.py).
@@ -30,6 +33,13 @@ MAX_TOKEN_CHARS = 8192
 @dataclass(frozen=True)
 class User:
     sub: str
+    # True only for the public-demo visitor (no Authorization header, WORLDOS_PUBLIC_DEMO on).
+    # Services give this user an implied viewer role on the demo world and refuse every write.
+    anonymous: bool = False
+
+
+# Not a valid X-Dev-User value (colon) and not a Cognito sub (those are UUIDs).
+DEMO_VISITOR = User(sub="public:visitor", anonymous=True)
 
 
 class SigningKeys(Protocol):
@@ -115,6 +125,12 @@ def current_user(request: Request) -> User:
         if not _DEV_USER.match(sub):
             raise ProblemError(400, "bad_request", "invalid X-Dev-User header")
         return User(sub=sub)
+
+    # Public demo: only a request that sends no Authorization header at all. A request with a
+    # header (even an empty or malformed one) is always verified below, so a bad or expired token
+    # is a 401 and never silently becomes demo access.
+    if settings.public_demo and "authorization" not in request.headers:
+        return DEMO_VISITOR
 
     keys: SigningKeys | None = request.app.state.jwks
     if keys is None or not settings.cognito_user_pool_id or not settings.cognito_app_client_id:

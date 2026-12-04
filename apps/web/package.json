@@ -13,6 +13,7 @@
         "gen:types": "json2ts -i ../../packages/contracts/schema -o src/api/generated",
         "test": "vitest run",
         "test:e2e": "node e2e/smoke.mjs",
+        "test:e2e:demo": "node e2e/public-demo.mjs",
         "scan:bundle": "node scripts/scan-bundle.mjs",
         "build:e2e": "tsc --noEmit && vite build"
     },

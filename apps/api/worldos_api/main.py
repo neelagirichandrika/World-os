@@ -11,6 +11,7 @@ from worldos_api.auth import CognitoJwks, SigningKeys
 from worldos_api.config import Settings, get_settings
 from worldos_api.errors import ProblemError, install_error_handlers, problem_response
 from worldos_api.llm import build_provider
+from worldos_api.public_demo import seed_public_demo
 from worldos_api.repository import InMemoryRepository, WorldRepository
 from worldos_api.routers import router
 from worldos_api.services import WorldService
@@ -48,6 +49,9 @@ def create_app(
             else InMemoryRepository()
         )
     app.state.service = WorldService(repository, settings)
+    if settings.public_demo:
+        # Idempotent: an existing demo world is left exactly as stored.
+        app.state.service.demo_world_id = seed_public_demo(repository)
     app.state.ai = AiQueryService(app.state.service, llm or build_provider(settings), settings)
 
     app.add_middleware(

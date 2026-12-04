@@ -307,7 +307,10 @@ await step(
       assert(highlighted >= 1, "AI result not highlighted in 3D");
       await shot("06-ai-answer");
     } else {
-      await page.getByText("No language model is configured").waitFor({ timeout: 5000 });
+      await results
+        .getByTestId("unavailable")
+        .getByText("No language model is configured", { exact: true })
+        .waitFor({ timeout: 5000 });
       assert(!requests.some((u) => u.includes("ai-query")), "an ai-query request was sent");
       await shot("06-ai-unavailable");
     }

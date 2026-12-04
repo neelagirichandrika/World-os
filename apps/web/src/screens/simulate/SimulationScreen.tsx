@@ -3,7 +3,7 @@ import { FlaskConical, Play, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../../api/client";
-import { useFeatures } from "../../api/hooks";
+import { useAccess, useFeatures } from "../../api/hooks";
 import type { Simulation, SimulationRequest, Vec3 } from "../../api/types";
 import { fmtDate, fmtMeters, shortId } from "../../lib/format";
 import { entityRef, zoneRef } from "../../lib/queries";
@@ -42,6 +42,7 @@ export function SimulationScreen() {
   const [params] = useSearchParams();
   const { world, entities, zones, entityList, zoneList, lookup } = useWorldData(worldId);
   const { features } = useFeatures();
+  const readOnly = useAccess().publicDemo;
   const log = useUi((s) => s.log);
   const qc = useQueryClient();
 
@@ -111,7 +112,7 @@ export function SimulationScreen() {
   const history = useQuery({
     queryKey: ["simulations", worldId],
     queryFn: ({ signal }) => api.listSimulations(worldId as string, signal),
-    enabled: features.simulationList && Boolean(worldId),
+    enabled: features.simulationList && Boolean(worldId) && !readOnly,
     retry: false,
   });
 
@@ -314,7 +315,11 @@ export function SimulationScreen() {
 
         <div className="section">
           <div className="section-title">History</div>
-          {!features.simulationList ? (
+          {readOnly ? (
+            <span className="dim" data-testid="demo-sim-note">
+              Public demo: simulations are computed for you and not saved, so there is no history.
+            </span>
+          ) : !features.simulationList ? (
             <Unavailable feature="Simulation history" endpoint="GET /worlds/{id}/simulations" />
           ) : history.isPending ? (
             <Pending label="Loading…" />

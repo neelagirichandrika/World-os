@@ -3,11 +3,19 @@ import { Database, History, Pencil, Plus, Share2, Trash2, Upload } from "lucide-
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
-import { useCreateEntity, useFeatures } from "../../api/hooks";
+import { useAccess, useCreateEntity, useFeatures } from "../../api/hooks";
 import type { EntityCreate } from "../../api/types";
 import { fmtDate } from "../../lib/format";
 import { useUi } from "../../state/store";
-import { Badge, Button, ErrorNotice, Field, Loading, Unavailable } from "../../ui/primitives";
+import {
+  Badge,
+  Button,
+  ErrorNotice,
+  Field,
+  InfoNotice,
+  Loading,
+  Unavailable,
+} from "../../ui/primitives";
 import { useWorldData } from "../explorer/useWorldData";
 import { ImportDialog } from "../ImportDialogs";
 
@@ -236,6 +244,7 @@ export function ManageScreen() {
   const { worldId } = useParams();
   const { world, entityList, zoneList } = useWorldData(worldId);
   const { features } = useFeatures();
+  const readOnly = useAccess().publicDemo;
   const [importOpen, setImportOpen] = useState(false);
 
   if (world.isPending) return <Loading label="Opening world…" />;
@@ -315,7 +324,11 @@ export function ManageScreen() {
               <h2>Rename and save</h2>
             </div>
             <div className="section stack">
-              {features.worldRename ? (
+              {readOnly ? (
+                <InfoNotice title="Read-only public demo">
+                  This world cannot be renamed, deleted or edited in the public demo.
+                </InfoNotice>
+              ) : features.worldRename ? (
                 <RenameDelete worldId={w.id} name={w.name} />
               ) : (
                 <Unavailable feature="Renaming" endpoint="PATCH /worlds/{id}">
@@ -362,11 +375,13 @@ export function ManageScreen() {
                 Create a new world from the synthetic factory, or preview a local GLB in the
                 explorer's Layers tab.
               </div>
-              <div>
-                <Button icon={Upload} onClick={() => setImportOpen(true)}>
-                  Import world…
-                </Button>
-              </div>
+              {!readOnly && (
+                <div>
+                  <Button icon={Upload} onClick={() => setImportOpen(true)}>
+                    Import world…
+                  </Button>
+                </div>
+              )}
             </div>
           </section>
           <section className="panel">
@@ -375,7 +390,9 @@ export function ManageScreen() {
               <h2>Share</h2>
             </div>
             <div className="section">
-              {features.share ? (
+              {readOnly ? (
+                <InfoNotice title="Sharing is not available in the public demo" />
+              ) : features.share ? (
                 <Members worldId={w.id} />
               ) : (
                 <Unavailable feature="Sharing" endpoint="GET/PUT /worlds/{id}/members">
@@ -386,9 +403,9 @@ export function ManageScreen() {
           </section>
         </div>
 
-        <AddEntity worldId={w.id} />
+        {!readOnly && <AddEntity worldId={w.id} />}
       </div>
-      {importOpen && <ImportDialog onClose={() => setImportOpen(false)} />}
+      {importOpen && !readOnly && <ImportDialog onClose={() => setImportOpen(false)} />}
     </div>
   );
 }

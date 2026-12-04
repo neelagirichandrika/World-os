@@ -65,6 +65,13 @@ class AiQueryService:
 
     def ask(self, world_id: UUID, body: AiQueryRequest, user: User) -> AiQueryResponse:
         world = self.worlds.get_world(world_id, user)  # 404 for unknown or foreign worlds
+        if user.anonymous:
+            # The public demo never spends language-model calls.
+            raise ProblemError(
+                403,
+                "forbidden",
+                "AI questions are not available in the public demo; use the quick queries",
+            )
         retry = self.limiter.check(user.sub)
         if retry is not None:
             raise ProblemError(

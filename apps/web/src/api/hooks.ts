@@ -4,7 +4,9 @@ import { describeQuery, makeLookup } from "../lib/queries";
 import { nextId, useUi } from "../state/store";
 import type { HighlightState, QueryRun } from "../state/store";
 import { ApiError, api } from "./client";
+import { DEMO_AI_NOTE, accessOf, type Access } from "../lib/access";
 import { aiStateOf, failureRun, runFromResponse, unavailableRun } from "../lib/ai";
+import { authHeaders } from "../config";
 import { NO_FEATURES, detectFeatures } from "./features";
 import type {
   EntityCreate,
@@ -53,6 +55,12 @@ export function useFeatures() {
     loaded: q.isSuccess,
     error: q.error,
   };
+}
+
+/** Read-only public demo or normal access, from GET /health (see lib/access.ts). */
+export function useAccess(): Access {
+  const health = useHealth();
+  return accessOf(health.data, Object.keys(authHeaders()).length > 0);
 }
 
 export function useWorlds() {
@@ -232,6 +240,7 @@ export function useQueryRunner(world: World | undefined, entities: SpatialEntity
 export function useAiRunner(world: World | undefined, entities: SpatialEntity[], zones: Zone[]) {
   const { upsertRun, setHighlight, openRun, log, patchEvent } = useUi();
   const { aiState } = useFeatures();
+  const { publicDemo } = useAccess();
 
   return useCallback(
     async (question: string): Promise<QueryRun | null> => {
@@ -249,6 +258,17 @@ export function useAiRunner(world: World | undefined, entities: SpatialEntity[],
       upsertRun(base);
       openRun(id);
       const evt = log({ kind: "ai", status: "pending", title: `Ask: ${question}`, runId: id });
+      if (publicDemo) {
+        // The server refuses AI for demo visitors (403); do not send the question at all.
+        const run: QueryRun = {
+          ...base,
+          status: "unavailable",
+          error: { code: "public_demo", message: DEMO_AI_NOTE },
+        };
+        upsertRun(run);
+        patchEvent(evt, { status: "unavailable", detail: DEMO_AI_NOTE });
+        return run;
+      }
       if (aiState !== "ready") {
         const run = unavailableRun(base, aiState);
         upsertRun(run);
@@ -284,6 +304,17 @@ export function useAiRunner(world: World | undefined, entities: SpatialEntity[],
         return run;
       }
     },
-    [world, entities, zones, aiState, upsertRun, setHighlight, openRun, log, patchEvent],
+    [
+      world,
+      entities,
+      zones,
+      aiState,
+      publicDemo,
+      upsertRun,
+      setHighlight,
+      openRun,
+      log,
+      patchEvent,
+    ],
   );
 }

@@ -40,6 +40,7 @@ from worldos_api.auth import User
 from worldos_api.config import Settings
 from worldos_api.errors import ProblemError
 from worldos_api.pagination import decode_cursor, encode_cursor
+from worldos_api.ratelimit import SlidingWindowLimiter
 from worldos_api.repository import EntityFilter, StoredWorld, WorldRepository
 
 MAX_ENTITIES_PER_WORLD = 20_000
@@ -51,6 +52,7 @@ ChangeKind = Literal[
     "created", "entity_added", "zone_added", "assets_imported", "renamed", "simulated"
 ]
 _RANK: dict[str, int] = {"viewer": 1, "editor": 2, "owner": 3}
+_DEMO_READ_ONLY = "the public demo is read-only; sign in to create or change worlds"
 _CONTAINMENT_TOLERANCE = 1e-6
 
 
@@ -80,9 +82,16 @@ class WorldService:
         self.settings = settings
         self._engines: dict[UUID, tuple[int, SpatialEngine]] = {}
         self._engine_lock = threading.Lock()
+        # Set by create_app after seeding when WORLDOS_PUBLIC_DEMO is on; None otherwise.
+        self.demo_world_id: UUID | None = None
+        self._demo_limiter = SlidingWindowLimiter(settings.public_demo_rate_per_minute)
 
     # ------------------------------------------------------------------ access
     def role_of(self, stored: StoredWorld, user: User) -> Role | None:
+        if user.anonymous:
+            # The public-demo visitor: viewer on the demo world, nothing anywhere else. The role
+            # is implied, never stored, so it cannot be listed, changed or removed.
+            return "viewer" if stored.world.id == self.demo_world_id else None
         if stored.owner_sub == user.sub:
             return "owner"
         role = self.repo.get_role(stored.world.id, user.sub)
@@ -100,8 +109,29 @@ class WorldService:
         if stored is None or role is None:
             raise ProblemError(404, "not_found", "world not found")
         if _RANK[role] < _RANK[need]:
+            if user.anonymous:
+                raise ProblemError(403, "forbidden", _DEMO_READ_ONLY)
             raise ProblemError(403, "forbidden", f"this needs the {need} role; you are {role}")
         return stored
+
+    def _require_registered(self, user: User) -> None:
+        """Refuse operations that are not tied to one world's role check (creating a world,
+        changing members) for the public-demo visitor."""
+        if user.anonymous:
+            raise ProblemError(403, "forbidden", _DEMO_READ_ONLY)
+
+    def _demo_budget(self, user: User) -> None:
+        """One shared rate limit for all anonymous queries and simulations."""
+        if not user.anonymous:
+            return
+        retry = self._demo_limiter.check("public-demo")
+        if retry is not None:
+            raise ProblemError(
+                429,
+                "rate_limited",
+                "the public demo is busy; try again shortly",
+                headers={"Retry-After": str(retry)},
+            )
 
     # ------------------------------------------------------------------ history
     def _log(
@@ -143,6 +173,8 @@ class WorldService:
         ]
 
     def set_member(self, world_id: UUID, sub: str, body: MemberUpdate, user: User) -> Member:
+        self._visible(world_id, user)  # 404 for worlds the visitor cannot see
+        self._require_registered(user)
         stored = self._visible(world_id, user, need="owner")
         if sub == stored.owner_sub:
             raise ProblemError(409, "conflict", "the owner's role cannot be changed")
@@ -158,6 +190,7 @@ class WorldService:
 
     def remove_member(self, world_id: UUID, sub: str, user: User) -> None:
         stored = self._visible(world_id, user)
+        self._require_registered(user)
         if sub == stored.owner_sub:
             raise ProblemError(409, "conflict", "the owner cannot be removed")
         # Members may leave on their own; removing someone else needs the owner role.
@@ -168,6 +201,7 @@ class WorldService:
 
     # ------------------------------------------------------------------ worlds
     def create_world(self, body: WorldCreate, user: User) -> World:
+        self._require_registered(user)
         existing = self.repo.list_worlds(
             user.sub, status=None, after_seq=0, limit=MAX_WORLDS_PER_USER + 1, owned_only=True
         )
@@ -209,6 +243,14 @@ class WorldService:
     def list_worlds(
         self, user: User, *, status: str | None, limit: int, cursor: str | None
     ) -> tuple[list[World], str | None]:
+        if user.anonymous:
+            # Exactly the demo world (one page), never anything from the repository's users.
+            demo = self.repo.get_world(self.demo_world_id) if self.demo_world_id else None
+            if cursor is not None or demo is None:
+                return [], None
+            if status is not None and demo.world.status != status:
+                return [], None
+            return [demo.world], None
         rows = self.repo.list_worlds(
             user.sub, status=status, after_seq=decode_cursor(cursor), limit=limit + 1
         )
@@ -418,7 +460,10 @@ class WorldService:
     # ------------------------------------------------------------------ simulations
     def run_simulation(self, world_id: UUID, request: SimulationRequest, user: User) -> Simulation:
         """Run a what-if scenario on a snapshot of the world. The world itself is not changed."""
-        world = self._visible(world_id, user, need="editor").world
+        # Visitors may run a scenario on the demo world as viewers; the result is returned and
+        # never stored (no simulation record, no snapshot, no history entry).
+        world = self._visible(world_id, user, need="viewer" if user.anonymous else "editor").world
+        self._demo_budget(user)
         if world.status == "processing":
             raise ProblemError(409, "world_not_ready", "world is still processing")
         if not world.capabilities.metric_scale or not world.capabilities.collision:
@@ -432,6 +477,8 @@ class WorldService:
         simulation = run_simulation_engine(
             snapshot, request, scenario_id=uuid4(), created_at=datetime.now(UTC)
         )
+        if user.anonymous:
+            return simulation
         self.repo.save_simulation(simulation, snapshot.canonical_payload())
         self._log(world.id, world.version, "simulated", user, str(simulation.scenario_id))
         return simulation
@@ -465,6 +512,7 @@ class WorldService:
     def run_query(self, world_id: UUID, query: SpatialQuery, user: User) -> QueryResult:
         """The single execution path for spatial queries (structured now, AI-produced later)."""
         world = self._visible(world_id, user).world
+        self._demo_budget(user)
         if world.status == "processing":
             raise ProblemError(409, "world_not_ready", "world is still processing")
         if not world.capabilities.metric_scale:

@@ -12,12 +12,21 @@ import {
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
-import { useFeatures, useHealth, useWorlds } from "../api/hooks";
+import { useAccess, useFeatures, useHealth, useWorlds } from "../api/hooks";
+import { DEMO_READ_ONLY_NOTE } from "../lib/access";
 import type { World } from "../api/types";
 import { fmtDate, fmtTime, shortId } from "../lib/format";
 import { getRecent } from "../lib/recent";
 import { useUi } from "../state/store";
-import { Badge, Button, Empty, ErrorNotice, Loading, Unavailable } from "../ui/primitives";
+import {
+  Badge,
+  Button,
+  Empty,
+  ErrorNotice,
+  InfoNotice,
+  Loading,
+  Unavailable,
+} from "../ui/primitives";
 import { ImportDialog, NewWorldDialog } from "./ImportDialogs";
 
 function WorldRow({ world }: { world: World }) {
@@ -53,6 +62,7 @@ function WorldRow({ world }: { world: World }) {
 export function Home() {
   const worlds = useWorlds();
   const health = useHealth();
+  const access = useAccess();
   const { features, loaded } = useFeatures();
   const activity = useUi((s) => s.activity);
   const [dialog, setDialog] = useState<"new" | "import" | null>(null);
@@ -92,15 +102,31 @@ export function Home() {
               spatial computation. Results always come from the backend engine.
             </p>
           </div>
-          <div className="row">
-            <Button icon={Upload} onClick={() => setDialog("import")}>
-              Import world
-            </Button>
-            <Button variant="primary" icon={Plus} onClick={() => setDialog("new")}>
-              New workspace
-            </Button>
-          </div>
+          {access.publicDemo ? (
+            <div className="row">
+              {access.demoWorldId && (
+                <Link className="btn primary" to={`/worlds/${access.demoWorldId}`}>
+                  Open the demo factory
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="row">
+              <Button icon={Upload} onClick={() => setDialog("import")}>
+                Import world
+              </Button>
+              <Button variant="primary" icon={Plus} onClick={() => setDialog("new")}>
+                New workspace
+              </Button>
+            </div>
+          )}
         </section>
+
+        {access.publicDemo && (
+          <div style={{ marginBottom: 18 }} data-testid="public-demo-banner">
+            <InfoNotice title="Public demo (read only)">{DEMO_READ_ONLY_NOTE}</InfoNotice>
+          </div>
+        )}
 
         <div className="home-grid">
           <div className="stack" style={{ gap: 22 }}>

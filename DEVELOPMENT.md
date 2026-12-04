@@ -111,6 +111,26 @@ mostly the model's answers and the 12 world-switch round trips. Rebuild without 
 shipping: a test-hook build exposes the scene engine on `window` (`npm run scan:bundle` fails on it).
 The e2e run creates and deletes worlds, so use a scratch database (`WORLDOS_SQLITE_PATH`).
 
+## Public read-only demo deployment (for example Render + Vercel)
+API environment (never `WORLDOS_AUTH_MODE=dev` on a public server; startup refuses it with `WORLDOS_ENV=prod`):
+```
+WORLDOS_ENV=prod
+WORLDOS_PUBLIC_DEMO=true
+WORLDOS_CORS_ORIGINS=["https://your-frontend.example"]
+# WORLDOS_AUTH_MODE is left unset (cognito). Add WORLDOS_COGNITO_* only if you run a pool.
+# WORLDOS_STORAGE_BACKEND unset = memory: the demo world is re-created on every restart.
+```
+Web build: `VITE_API_BASE_URL=https://your-api.example/api/v1`, and **no** `VITE_DEV_USER`.
+
+Check after deploying:
+```
+curl -s https://your-api.example/api/v1/health            # public_demo: "enabled", demo_world_id
+curl -s https://your-api.example/api/v1/worlds            # exactly the demo world
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://your-api.example/api/v1/worlds \
+  -H 'Content-Type: application/json' -d '{"name":"x"}'   # 403
+```
+Local rehearsal: run the API with `WORLDOS_ENV=prod WORLDOS_PUBLIC_DEMO=true`, build the web app with test hooks and no `VITE_DEV_USER`, serve it on :4173, then `npm --prefix apps/web run test:e2e:demo` (8 checks: banner, 3D, query, AI not sent, unsaved simulation, read-only Manage, writes refused, no credentials sent).
+
 ## Conventions
 - Python: ruff (format + lint), line length 100, mypy strict for packages, type hints on public APIs,
   engines are pure (no network, no database, no global state).

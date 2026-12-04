@@ -62,6 +62,15 @@ class Settings(BaseSettings):
     # thinking phase, which otherwise makes replies 30x slower). Empty = not sent.
     llm_reasoning_effort: str = ""
     ai_query_rate_per_minute: int = Field(default=10, ge=1, le=1000)
+
+    # Read-only public demo (public_demo.py). Off by default. When on, requests without an
+    # Authorization header in cognito mode act as an anonymous visitor who can read and query the
+    # SYNTHETIC factory and run simulations that are not saved; nothing else. It never enables
+    # dev auth and never changes how requests with a token are checked.
+    public_demo: bool = False
+    # One shared budget for all anonymous queries and simulations (client addresses behind a
+    # proxy can be spoofed, so there is no per-address limit).
+    public_demo_rate_per_minute: int = Field(default=60, ge=1, le=10_000)
     default_rate_per_minute: int = 120
 
     # Spatial execution limits.
@@ -73,6 +82,10 @@ class Settings(BaseSettings):
             raise ValueError("auth_mode=dev is only allowed when env=local")
         if "*" in self.cors_origins:
             raise ValueError("wildcard CORS origins are not allowed")
+        if self.public_demo and self.auth_mode != "cognito":
+            # In dev mode every request is a dev user, so the demo visitor could never apply;
+            # the public demo is meant for servers that keep real authentication on.
+            raise ValueError("WORLDOS_PUBLIC_DEMO requires WORLDOS_AUTH_MODE=cognito")
         if self.cognito_user_pool_id and not re.fullmatch(
             r"[a-z]{2}(-[a-z]+)+-\d_[A-Za-z0-9]+", self.cognito_user_pool_id
         ):

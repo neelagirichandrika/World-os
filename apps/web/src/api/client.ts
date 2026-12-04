@@ -180,9 +180,14 @@ export async function fetchAll<T>(
 
 export const api = {
   health: (signal?: AbortSignal) =>
-    request<{ status: string; env: string; ai?: "ready" | "not_configured" }>("GET", "/health", {
-      signal,
-    }),
+    request<{
+      status: string;
+      env: string;
+      ai?: "ready" | "not_configured";
+      /** "enabled" when the server offers the read-only public demo (WORLDOS_PUBLIC_DEMO). */
+      public_demo?: string;
+      demo_world_id?: string;
+    }>("GET", "/health", { signal }),
   openapi: (signal?: AbortSignal) =>
     request<{ paths: Record<string, Record<string, unknown>> }>("GET", "/openapi.json", { signal }),
 

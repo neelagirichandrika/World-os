@@ -60,7 +60,13 @@ def health(request: Request) -> dict[str, str]:
     # `ai` says whether a language model is configured, so clients can tell "route exists" from
     # "route works". It reveals no provider, model or URL.
     ai = "ready" if request.app.state.ai.configured else "not_configured"
-    return {"status": "ok", "env": request.app.state.settings.env, "ai": ai}
+    body = {"status": "ok", "env": request.app.state.settings.env, "ai": ai}
+    # The public demo world is public by design, so its id may be announced here.
+    demo = request.app.state.service.demo_world_id
+    if demo is not None:
+        body["public_demo"] = "enabled"
+        body["demo_world_id"] = str(demo)
+    return body
 
 
 @router.post("/worlds", response_model=World, status_code=201, tags=["worlds"])

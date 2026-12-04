@@ -38,3 +38,6 @@ Thumbs.db
 apps/web/e2e/out/
 apps/web/e2e/run.log
 
+
+# Python package build output
+build/
